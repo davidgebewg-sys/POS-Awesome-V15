@@ -244,8 +244,13 @@ export const useCustomersStore = defineStore("customers", () => {
 	}
 
 	function setPosProfile(profile: unknown) {
-		posProfile.value = normalizeProfile(profile);
-		customerProfileScope.value = getCustomerProfileScope(posProfile.value);
+		const nextProfile = normalizeProfile(profile);
+		const nextScope = getCustomerProfileScope(nextProfile);
+		if (nextScope !== customerProfileScope.value || nextProfile?.company !== posProfile.value?.company) {
+			resetPagination();
+		}
+		posProfile.value = nextProfile;
+		customerProfileScope.value = nextScope;
 	}
 
 	function setSelectedCustomer(name: string | null) {
@@ -338,17 +343,22 @@ export const useCustomersStore = defineStore("customers", () => {
 		});
 	}
 
-	async function ensureCustomerScopeIsolation() {
+	async function ensureCustomerScopeIsolation(localOnly: boolean) {
 		const currentScope =
 			customerProfileScope.value ||
 			getCustomerProfileScope(posProfile.value);
 		if (!currentScope) {
-			return;
+			return true;
 		}
 
 		const storedScope = getStoredCustomerScope();
 		if (storedScope === currentScope) {
-			return;
+			return true;
+		}
+
+		if (localOnly) {
+			resetPagination();
+			return false;
 		}
 
 		await clearCustomerStorage();
@@ -362,6 +372,7 @@ export const useCustomersStore = defineStore("customers", () => {
 		nextCustomerStart.value = null;
 		nextCustomerOffset.value = 0;
 		syncBootstrapCustomerReadiness(0);
+		return true;
 	}
 
 	async function fetchServerCustomerMatches(
@@ -455,46 +466,52 @@ export const useCustomersStore = defineStore("customers", () => {
 			.slice(requestedPage * PAGE_SIZE, requestedLimit);
 	}
 
+	async function searchLocalCustomers(requestedTerm: string, requestedPage: number) {
+		const isMobileSearch =
+			isCustomerMobileSearchTerm(requestedTerm) &&
+			buildCustomerMobileSearchKeys(requestedTerm).length > 0;
+		if (isMobileSearch) {
+			return searchIndexedMobileCustomers(requestedTerm, requestedPage);
+		}
+
+		let collection = db.table("customers");
+		if (requestedTerm) {
+			const searchParts = buildCustomerSearchParts(requestedTerm);
+			collection = collection.filter(
+				(customer: CustomerSummary) =>
+					customerMatchesSearchParts(customer, searchParts),
+			);
+		}
+		const offset = requestedPage * PAGE_SIZE;
+		return collection.offset(offset).limit(PAGE_SIZE).toArray();
+	}
+
 	async function performSearch({ append = false, allowRemote = false } = {}) {
 		const requestId = ++customerSearchRequestId;
 		const requestedTerm = normalizeCustomerSearchTerm(searchTerm.value);
 		const requestedPage = page.value;
+		const profile = posProfile.value;
+		const scope = customerProfileScope.value;
+		const isCurrent = () => requestId === customerSearchRequestId && profile === posProfile.value;
 		if (!append) {
 			searchingCustomers.value = true;
 		}
 
 		try {
 			await ensureDatabase();
-			let results: CustomerSummary[];
-			const isMobileSearch =
-				isCustomerMobileSearchTerm(requestedTerm) &&
-				buildCustomerMobileSearchKeys(requestedTerm).length > 0;
-			if (isMobileSearch) {
-				results = await searchIndexedMobileCustomers(
-					requestedTerm,
-					requestedPage,
-				);
-			} else {
-				let collection = db.table("customers");
-				if (requestedTerm) {
-					const searchParts = buildCustomerSearchParts(requestedTerm);
-					collection = collection.filter(
-						(customer: CustomerSummary) =>
-							customerMatchesSearchParts(customer, searchParts),
-					);
-				}
-				const offset = requestedPage * PAGE_SIZE;
-				results = await collection
-					.offset(offset)
-					.limit(PAGE_SIZE)
-					.toArray();
-			}
+			let results = !scope || getStoredCustomerScope() === scope
+				? await searchLocalCustomers(requestedTerm, requestedPage)
+				: [];
+			if (scope && getStoredCustomerScope() !== scope) results = [];
 
-			if (!append && allowRemote && Boolean(requestedTerm)) {
+			if (!append && allowRemote && requestedTerm && isCurrent()) {
 				const remoteResults =
 					await fetchServerCustomerMatches(requestedTerm);
+				if (!isCurrent()) return 0;
 				if (remoteResults.length) {
-					await setCustomerStorage(remoteResults);
+					if (scope && getStoredCustomerScope() === scope) {
+						await setCustomerStorage(remoteResults);
+					}
 					const mergedResults = new Map<string, CustomerSummary>();
 					[...results, ...remoteResults].forEach((customer) => {
 						if (customer?.name) {
@@ -513,7 +530,7 @@ export const useCustomersStore = defineStore("customers", () => {
 			// background sync publishes a new batch. Only the latest request may
 			// replace the selector results.
 			if (
-				requestId !== customerSearchRequestId ||
+				!isCurrent() ||
 				requestedTerm !== normalizeCustomerSearchTerm(searchTerm.value)
 			) {
 				return 0;
@@ -846,12 +863,16 @@ export const useCustomersStore = defineStore("customers", () => {
 		}
 	}
 
-	async function load_customer_names_internal() {
+	async function load_customer_names_internal(localOnly = false) {
 		if (!posProfile.value) {
 			console.debug("Customer fetch skipped: POS Profile not ready");
 			return;
 		}
-		await ensureCustomerScopeIsolation();
+		const offlineLoad = localOnly || isOffline();
+		if (!(await ensureCustomerScopeIsolation(offlineLoad))) {
+			customersLoaded.value = true;
+			return;
+		}
 		const serializedProfile = getSerializedProfile(posProfile.value);
 		if (!serializedProfile) {
 			return;
@@ -865,10 +886,16 @@ export const useCustomersStore = defineStore("customers", () => {
 		if (localCount > 0) {
 			customersLoaded.value = true;
 			await searchCustomers(searchTerm.value);
-			await verifyServerCustomerCount();
+			if (!offlineLoad) await verifyServerCustomerCount();
 			if (!nextCustomerStart.value) {
 				logFinalLoadedCustomerCount();
 			}
+			return;
+		}
+
+		if (offlineLoad || isOffline()) {
+			await searchCustomers(searchTerm.value);
+			customersLoaded.value = true;
 			return;
 		}
 
@@ -942,13 +969,13 @@ export const useCustomersStore = defineStore("customers", () => {
 		}
 	}
 
-	async function get_customer_names() {
+	async function get_customer_names(localOnly = false) {
 		if (customerFetchPromise) {
 			return customerFetchPromise;
 		}
 
 		resetCustomerLoadLogState();
-		customerFetchPromise = load_customer_names_internal().finally(() => {
+		customerFetchPromise = load_customer_names_internal(localOnly).finally(() => {
 			customerFetchPromise = null;
 		});
 		return customerFetchPromise;

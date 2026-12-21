@@ -3,6 +3,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/posapp/services/qzTray", () => ({
+	prepareQzPrinter: vi.fn(
+		async (printerName?: string, profile?: any) =>
+			printerName || profile?.posa_qz_printer_name,
+	),
 	sendRawToQz: vi.fn(),
 }));
 
@@ -11,9 +15,32 @@ import {
 	printRawDocumentViaQz,
 	shouldUseRawDocumentPrinting,
 } from "../src/posapp/services/rawDocumentPrint";
-import { sendRawToQz } from "../src/posapp/services/qzTray";
+import { prepareQzPrinter, sendRawToQz } from "../src/posapp/services/qzTray";
 
 describe("rawDocumentPrint", () => {
+	it("prints a local pending copy without fetching an invoice from the server", async () => {
+		await printRawDocumentViaQz({
+			doctype: "Sales Invoice",
+			name: "Offline id",
+			localOnly: true,
+			doc: {
+				_posa_receipt_label: "OFFLINE COPY - PENDING SERVER SYNC",
+				posa_client_request_id: "original-request",
+				posting_date: "2026-11-10",
+				posting_time: "10:20:30",
+				grand_total: 100,
+			},
+			profile: {},
+		});
+		expect(frappe.call).not.toHaveBeenCalled();
+		expect(sendRawToQz).toHaveBeenCalledWith(
+			expect.stringContaining("original-request"),
+			undefined,
+		);
+		expect(vi.mocked(sendRawToQz).mock.calls[0][0]).toContain(
+			"PENDING SERVER SYNC",
+		);
+	});
 	beforeEach(() => {
 		vi.clearAllMocks();
 		delete (globalThis as any).__;
@@ -57,6 +84,40 @@ describe("rawDocumentPrint", () => {
 		expect(raw).toContain("Grand Total");
 		expect(raw).toContain("USD 27.50");
 		expect(raw.endsWith("\x1DV\x00")).toBe(true);
+	});
+
+	it("prints discounted tax lines and split tenders from the submitted invoice", () => {
+		const raw = buildEscPosDocument(
+			{
+				doctype: "Sales Invoice",
+				name: "SINV-SPLIT",
+				docstatus: 1,
+				currency: "USD",
+				net_total: 9,
+				discount_amount: 1.1,
+				total_taxes_and_charges: 0.9,
+				taxes: [
+					{
+						description: "Sales Tax",
+						tax_amount: 1,
+						tax_amount_after_discount_amount: 0.9,
+					},
+				],
+				grand_total: 9.9,
+				paid_amount: 9.9,
+				payments: [
+					{ mode_of_payment: "Cash", amount: 4 },
+					{ mode_of_payment: "Card", amount: 5.9 },
+				],
+			},
+			{ doctype: "Sales Invoice", name: "SINV-SPLIT" },
+		);
+
+		expect(raw).toMatch(/Discount[^\S\n]+USD 1\.10/);
+		expect(raw).toMatch(/Sales Tax[^\S\n]+USD 0\.90/);
+		expect(raw).toMatch(/Grand Total[^\S\n]+USD 9\.90/);
+		expect(raw).toMatch(/Cash[^\S\n]+USD 4\.00/);
+		expect(raw).toMatch(/Card[^\S\n]+USD 5\.90/);
 	});
 
 	it("hard-wraps long item names without dropping characters", () => {
@@ -160,8 +221,12 @@ describe("rawDocumentPrint", () => {
 	});
 
 	it("uses POS Profile raw printing toggle only when enabled", () => {
-		expect(shouldUseRawDocumentPrinting({ posa_raw_printing: 1 })).toBe(true);
-		expect(shouldUseRawDocumentPrinting({ posa_raw_printing: "0" })).toBe(false);
+		expect(shouldUseRawDocumentPrinting({ posa_raw_printing: 1 })).toBe(
+			true,
+		);
+		expect(shouldUseRawDocumentPrinting({ posa_raw_printing: "0" })).toBe(
+			false,
+		);
 		expect(shouldUseRawDocumentPrinting({})).toBe(false);
 	});
 
@@ -197,6 +262,23 @@ describe("rawDocumentPrint", () => {
 		);
 	});
 
+	it("checks QZ before fetching the saved document", async () => {
+		vi.mocked(prepareQzPrinter).mockRejectedValueOnce(
+			new Error("QZ Tray is not available."),
+		);
+
+		await expect(
+			printRawDocumentViaQz({
+				doctype: "Sales Invoice",
+				name: "SINV-FAST-FALLBACK",
+				profile: { posa_raw_printing: 1 },
+			}),
+		).rejects.toThrow("QZ Tray is not available");
+
+		expect((globalThis as any).frappe.call).not.toHaveBeenCalled();
+		expect(sendRawToQz).not.toHaveBeenCalled();
+	});
+
 	it("forwards the POS Profile raw printer name to QZ", async () => {
 		(globalThis as any).frappe.call.mockResolvedValue({
 			message: {
@@ -225,7 +307,9 @@ describe("rawDocumentPrint", () => {
 	});
 
 	it("rejects when the saved document cannot be fetched and no fallback doc is provided", async () => {
-		(globalThis as any).frappe.call.mockRejectedValue(new Error("Network down"));
+		(globalThis as any).frappe.call.mockRejectedValue(
+			new Error("Network down"),
+		);
 
 		await expect(
 			printRawDocumentViaQz({

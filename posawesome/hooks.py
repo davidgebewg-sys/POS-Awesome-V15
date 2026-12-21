@@ -14,6 +14,10 @@ source_link = "https://github.com/defendicon/POS-Awesome-V15"
 # and many `from erpnext...` imports). Declare the hard dependency so bench
 # installs/loads ERPNext first and refuses to install without it.
 required_apps = ["erpnext"]
+extend_bootinfo = [
+    "posawesome.posawesome.settings.terminal.extend_bootinfo",
+    "posawesome.posawesome.settings.access.extend_bootinfo",
+]
 
 # Includes in <head>
 # ------------------
@@ -21,7 +25,7 @@ required_apps = ["erpnext"]
 # include js, css files in header of desk.html
 # POS assets are loaded on-demand from the POS page bootstrap so the Desk shell
 # does not retain stale bundles across bench builds.
-app_include_js = []
+app_include_js = ["/assets/posawesome/js/settings_shortcut.js"]
 app_include_css = []
 
 # include js, css files in header of web template
@@ -69,7 +73,8 @@ doctype_js = {
 # ------------
 
 # before_install = "posawesome.install.before_install"
-# after_install = "posawesome.install.after_install"
+after_install = "posawesome.patches.restore_erpnext_sales_invoice_reference.execute"
+before_migrate = "posawesome.patches.restore_erpnext_sales_invoice_reference.execute"
 # before_uninstall = "posawesome.uninstall.before_uninstall"
 after_uninstall = "posawesome.uninstall.after_uninstall"
 # NOTE: these migrations are registered one-shot in patches.txt and must NOT
@@ -78,7 +83,13 @@ after_uninstall = "posawesome.uninstall.after_uninstall"
 # destroying any user customization. The three that previously lived only here
 # (add_gift_card_pos_profile_settings, migrate_pos_supervisor_to_role,
 # remove_item_barcode_posa_uom) have been moved into patches.txt.
-after_migrate = []
+after_migrate = ["posawesome.posawesome.settings.storage.backfill_layout"]
+after_sync = [
+    "posawesome.patches.ensure_payment_currency_fields.execute",
+    "posawesome.patches.ensure_profile_controls.execute",
+    "posawesome.patches.ensure_site_controls.execute",
+    "posawesome.posawesome.settings.storage.backfill_layout",
+]
 
 # Desk Notifications
 # ------------------
@@ -103,6 +114,11 @@ after_migrate = []
 # Hook on document methods and events
 
 doc_events = {
+    "POS Profile": {
+        "on_update": "posawesome.posawesome.settings.storage.sync_profile",
+        "on_trash": "posawesome.posawesome.settings.storage.remove_profile_settings",
+        "validate": "posawesome.posawesome.api.offline_cashier.validate_offline_cashier_settings",
+    },
     "Item": {
         "after_insert": "posawesome.posawesome.api.item_processing.alternates.clear_alternate_item_caches",
         "on_update": "posawesome.posawesome.api.item_processing.alternates.clear_alternate_item_caches",
@@ -203,7 +219,7 @@ override_doctype_class = {
 extend_doctype_class = {
     "Sales Invoice": [
         "posawesome.posawesome.overrides.multi_currency_payments.MultiCurrencyPOSPaymentsMixin",
-        "posawesome.posawesome.overrides.sales_invoice_subcontracting.SalesInvoiceSubcontractingGuardMixin"
+        "posawesome.posawesome.overrides.sales_invoice_subcontracting.SalesInvoiceSubcontractingGuardMixin",
     ],
 }
 
@@ -223,6 +239,8 @@ fixtures = [
                     "POS Invoice-posa_pos_opening_shift",
                     "POS Profile-posa_pos_awesome_settings",
                     "POS Profile-posa_section_pricing_controls",
+                    "POS Profile-posa_enable_price_list_dropdown",
+                    "POS Profile-posa_allowed_selling_price_lists",
                     "POS Profile-posa_section_sales_returns",
                     "POS Profile-posa_section_sales_purchase",
                     "POS Profile-posa_section_inventory_controls",
@@ -235,6 +253,10 @@ fixtures = [
                     "POS Profile-posa_display_items_in_stock",
                     "POS Profile-posa_allow_submissions_in_background_job",
                     "POS Profile-posa_allow_partial_payment",
+                    "POS Profile-posa_offline_cache_max_age_hours",
+                    "POS Profile-posa_offline_cashier_access_hours",
+                    "POS Profile-posa_offline_stale_cache_action",
+                    "POS Profile-posa_allow_offline_customer_credit",
                     "POS Profile-posa_allow_credit_sale",
                     "POS Profile-posa_pos_awesome_advance_settings",
                     "Batch-posa_batch_price",
@@ -244,6 +266,7 @@ fixtures = [
                     "POS Profile-posa_minimum_margin_percentage",
                     "POS Profile-posa_missing_cost_action",
                     "POS Profile-posa_allow_return",
+                    "POS Profile-posa_allow_item_exchange",
                     "POS Profile-posa_allow_return_without_invoice",
                     "POS Profile-posa_allow_free_batch_return",
                     "POS Profile-posa_col_1",
@@ -251,6 +274,8 @@ fixtures = [
                     "POS Invoice-posa_is_printed",
                     "Sales Invoice-posa_is_printed",
                     "Sales Invoice Reference-pos_invoice",
+                    "Sales Invoice Reference-transaction_currency",
+                    "Sales Invoice Reference-transaction_amount",
                     "POS Profile-posa_local_storage",
                     "POS Profile-posa_force_server_items",
                     "POS Profile-posa_cash_mode_of_payment",
@@ -370,7 +395,6 @@ fixtures = [
                     "POS Profile-column_break_uolvm",
                     "POS Profile-posa_allow_mpesa_reconcile_payments",
                     "POS Profile-posa_enable_print_audit",
-                    "POS Profile-posa_default_printer_profile",
                     "POS Profile-posa_qz_printer_name",
                     "POS Profile-posa_enable_camera_scanning",
                     "POS Profile-posa_camera_scan_type",
@@ -419,7 +443,7 @@ fixtures = [
     },
     {
         "doctype": "Role",
-        "filters": [["name", "in", ("POS Awesome Supervisor",)]],
+        "filters": [["name", "in", ("POS Awesome Supervisor", "POS Awesome Settings Manager")]],
     },
     {
         "doctype": "Property Setter",
@@ -432,6 +456,14 @@ fixtures = [
                     "POS Invoice-posa_pos_opening_shift-no_copy",
                     "Sales Invoice Reference-sales_invoice-reqd",
                     "Sales Invoice-update_outstanding_for_self-default",
+                    # Keep POS Closing Shift rows identical to the former POS Awesome
+                    # copy of this doctype now that ERPNext v16 owns it.
+                    "Sales Invoice Reference-posting_date-fetch_from",
+                    "Sales Invoice Reference-customer-fetch_from",
+                    "Sales Invoice Reference-customer-in_list_view",
+                    "Sales Invoice Reference-grand_total-fetch_from",
+                    "Sales Invoice Reference-is_return-fetch_from",
+                    "Sales Invoice Reference-return_against-fetch_from",
                 ),
             ]
         ],

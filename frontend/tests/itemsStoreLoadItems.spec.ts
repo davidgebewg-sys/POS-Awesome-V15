@@ -238,6 +238,32 @@ describe("itemsStore loadItems", () => {
 		]);
 	});
 
+	it("replaces the catalog with the selected list and keeps it on a failed switch", async () => {
+		const store = useItemsStore();
+		await store.initialize({
+			name: "POS-1",
+			warehouse: "Main WH",
+			selling_price_list: "Retail",
+			currency: "PKR",
+		} as any);
+		itemServiceMocks.getItemsData.mockResolvedValueOnce([
+			{ item_code: "ITEM-2", rate: 95, price_list_rate: 95 },
+		]);
+
+		await store.updatePriceList("Wholesale", { reloadCatalog: true });
+
+		expect(store.activePriceList).toBe("Wholesale");
+		expect(store.items.map((item) => item.item_code)).toEqual(["ITEM-2"]);
+		expect(store.filteredItems[0].rate).toBe(95);
+
+		itemServiceMocks.getItemsData.mockRejectedValueOnce(new Error("Unavailable"));
+		await expect(
+			store.updatePriceList("Member", { reloadCatalog: true }),
+		).rejects.toThrow("Unavailable");
+		expect(store.activePriceList).toBe("Wholesale");
+		expect(store.items[0].item_code).toBe("ITEM-2");
+	});
+
 	it("primes detail cache directly from get_items responses on first load", async () => {
 		const store = useItemsStore();
 		const profile = {
@@ -552,6 +578,12 @@ describe("itemsStore loadItems", () => {
 		await store.initialize(profile);
 		itemServiceMocks.getItemsData.mockClear();
 
+		expect(store.resolveCounterGridEntry("12345")).toMatchObject({
+			kind: "direct",
+			matchType: "barcode",
+			item: { item_code: "HOT-BAR" },
+		});
+
 		const result = await store.searchItems("12345");
 
 		expect(result.map((item) => item.item_code)).toEqual(["HOT-BAR"]);
@@ -559,6 +591,12 @@ describe("itemsStore loadItems", () => {
 			"HOT-BAR",
 		]);
 		expect(itemServiceMocks.getItemsData).not.toHaveBeenCalled();
+
+		store.customer = "Another Customer";
+		expect(store.resolveCounterGridEntry("12345")).toEqual({
+			kind: "dialog",
+			reason: "not-found",
+		});
 	});
 
 	it("uses the resolved price list when seeding fetched detail rows", async () => {
@@ -732,6 +770,43 @@ describe("itemsStore loadItems", () => {
 		} finally {
 			vi.useRealTimers();
 		}
+	});
+
+	it("resumes an empty cold catalog once the server becomes reachable", async () => {
+		const store = useItemsStore();
+		offlineMocks.isOffline.mockReturnValue(true);
+		await store.initialize(
+			{
+				name: "POS-COLD-RECONNECT",
+				warehouse: "Main WH",
+				selling_price_list: "Retail",
+				currency: "PKR",
+				posa_use_limit_search: 1,
+			} as any,
+			"Walk In",
+			"Retail",
+		);
+
+		await store.resumeCatalogInitialization();
+		expect(store.itemsLoaded).toBe(false);
+		expect(itemServiceMocks.getItemsData).not.toHaveBeenCalled();
+
+		offlineMocks.isOffline.mockReturnValue(false);
+		await Promise.all([
+			store.resumeCatalogInitialization(),
+			store.resumeCatalogInitialization(),
+		]);
+
+		expect(itemServiceMocks.getItemsData).toHaveBeenCalledTimes(1);
+		expect(itemServiceMocks.getItemsData).toHaveBeenCalledWith(
+			expect.objectContaining({ price_list: "Retail", customer: "Walk In" }),
+			expect.any(AbortSignal),
+		);
+		expect(store.itemsLoaded).toBe(true);
+		expect(store.items.map((item) => item.item_code)).toEqual(["ITEM-1"]);
+
+		await store.resumeCatalogInitialization();
+		expect(itemServiceMocks.getItemsData).toHaveBeenCalledTimes(1);
 	});
 
 	it("bypasses memory result cache when scoped offline catalog is large", async () => {

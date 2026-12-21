@@ -7,6 +7,7 @@ import {
 	isOffline,
 	persistInvoiceIntentJournal,
 	removeInvoiceOutboxEntry,
+	acknowledgeInvoiceOutbox,
 	updateLocalStock,
 } from "../../../../offline/index";
 import {
@@ -14,6 +15,9 @@ import {
 	ensureInvoiceSubmissionIdentity,
 } from "../../../../offline/idempotency";
 import stockCoordinator from "../../../utils/stockCoordinator";
+import { captureOfflineInvoiceTime } from "../../../../offline/invoiceTimestamp";
+import { assertOfflineCashierAccess } from "../../../utils/offlineCashier";
+import { readOfflineReadiness } from "../../../services/offlineReadiness";
 import { parseBooleanSetting } from "../../../utils/stock";
 import { resolvePosDocumentDoctype } from "../../../utils/posDocumentMode";
 import { toCompanyCurrency } from "../../../utils/erpnextCurrency";
@@ -48,6 +52,7 @@ export interface PaymentSubmissionOptions {
 	requestBelowCostOverride?: (
 		_risks: any[],
 	) => Promise<{ approved: boolean; reason?: string } | null>;
+	exchangeSession?: Ref<any | null>;
 	stores?: {
 		toastStore?: any;
 		syncStore?: any;
@@ -257,12 +262,22 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 	) => {
 		while (true) {
 			try {
-				const result = await invoiceService.submitInvoice(
-					data,
-					submissionDoc,
-					type,
-					profile,
-				);
+				const exchange = unref(options.exchangeSession);
+				const result =
+					exchange?.stage === "sale" && exchange?.returnDoc
+						? await invoiceService.submitExchange(
+								data,
+								submissionDoc,
+								exchange.returnDoc,
+								profile,
+								exchange.clientRequestId,
+							)
+						: await invoiceService.submitInvoice(
+								data,
+								submissionDoc,
+								type,
+								profile,
+							);
 				unwrapApiResult(result);
 				return result;
 			} catch (error) {
@@ -503,7 +518,11 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 				(row?._posa_rate_error || !Number(row?.exchange_rate)),
 		);
 		if (invalidPaymentRate || invalidChangeRate) {
-			frappe.throw(__("Resolve all payment and change exchange rates before submitting."));
+			frappe.throw(
+				__(
+					"Resolve all payment and change exchange rates before submitting.",
+				),
+			);
 		}
 
 		const storeItemsSource = stores?.invoiceStore?.items;
@@ -515,10 +534,17 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 		const saleFloorPolicy = resolveSaleFloorPolicy(profile);
 		const invoiceGrossAmount = (doc?.items || []).reduce(
 			(total: number, item: any) => {
-				if (item?.is_return || item?.posa_is_replace || Number(item?.qty || 0) <= 0) {
+				if (
+					item?.is_return ||
+					item?.posa_is_replace ||
+					Number(item?.qty || 0) <= 0
+				) {
 					return total;
 				}
-				return total + Math.abs(Number(item?.rate || 0) * Number(item?.qty || 0));
+				return (
+					total +
+					Math.abs(Number(item?.rate || 0) * Number(item?.qty || 0))
+				);
 			},
 			0,
 		);
@@ -528,11 +554,12 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 		);
 		const fixedInvoiceDiscountPercentage =
 			explicitInvoiceDiscount <= 0 && invoiceGrossAmount > 0
-				? (Math.max(Number(doc?.discount_amount || 0), 0) / invoiceGrossAmount) * 100
+				? (Math.max(Number(doc?.discount_amount || 0), 0) /
+						invoiceGrossAmount) *
+					100
 				: 0;
 		const lossOptions = {
-			minimumMarginPercentage:
-				saleFloorPolicy.minimumMarginPercentage,
+			minimumMarginPercentage: saleFloorPolicy.minimumMarginPercentage,
 			invoiceDiscountPercentage:
 				explicitInvoiceDiscount || fixedInvoiceDiscountPercentage,
 		};
@@ -589,10 +616,12 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 					!doc.posa_below_cost_override ||
 					!String(doc.posa_below_cost_override_reason || "").trim()
 				) {
-					const approval = await options.requestBelowCostOverride?.(
-						lossRiskItems,
-					);
-					if (!approval?.approved || !String(approval.reason || "").trim()) {
+					const approval =
+						await options.requestBelowCostOverride?.(lossRiskItems);
+					if (
+						!approval?.approved ||
+						!String(approval.reason || "").trim()
+					) {
 						throw new Error(
 							__(
 								"This sale is below the permitted floor and requires a POS supervisor override.",
@@ -605,17 +634,17 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 					).trim();
 				}
 			} else {
-			throw new Error(
-				__(
-					"Cannot submit invoice because {0} is selling at {1}, below {2} {3}.",
-					[
-						first.itemName || first.itemCode,
-						formatFloat(first.sellingRate, prec),
-						first.costLabel,
-						formatFloat(first.costRate, prec),
-					],
-				),
-			);
+				throw new Error(
+					__(
+						"Cannot submit invoice because {0} is selling at {1}, below {2} {3}.",
+						[
+							first.itemName || first.itemCode,
+							formatFloat(first.sellingRate, prec),
+							first.costLabel,
+							formatFloat(first.costRate, prec),
+						],
+					),
+				);
 			}
 		}
 
@@ -673,10 +702,26 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 			);
 		}
 
-		const invoice_total = formatFloat(
+		const rawInvoiceTotal = formatFloat(
 			doc.rounded_total || doc.grand_total,
 			prec,
 		);
+		const invoice_total = doc.is_return
+			? rawInvoiceTotal
+			: formatFloat(
+					Math.max(
+						rawInvoiceTotal -
+							Math.max(
+								0,
+								formatFloat(
+									doc.posa_exchange_credit || 0,
+									prec,
+								),
+							),
+						0,
+					),
+					prec,
+				);
 		const effective_total_payments = formatFloat(
 			current_total_payments + writeOffAmount,
 			prec,
@@ -1044,6 +1089,10 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 		}
 
 		const submissionDoc = buildSubmissionInvoiceDoc(doc);
+		const activeExchange = unref(options.exchangeSession);
+		const isExchangeSubmission = Boolean(
+			activeExchange?.stage === "sale" && activeExchange?.returnDoc,
+		);
 
 		const data = {
 			total_change: changeLimit,
@@ -1064,6 +1113,7 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 				(row: any) => formatFloat(row?.amount || 0, prec) > 0,
 			);
 		const hasPostSubmitPaymentWork =
+			!isExchangeSubmission &&
 			Boolean(profile?.posa_allow_submissions_in_background_job) &&
 			(formatFloat(unref(redeemedCustomerCredit) || 0, prec) > 0 ||
 				hasGiftCardRedemption ||
@@ -1071,13 +1121,66 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 				cChange > 0);
 
 		if (isOffline()) {
+			if (["Sales Order", "Quotation"].includes(submissionDoc.doctype))
+				throw new Error(
+					__(
+						"Orders and quotations require their online submission workflow.",
+					),
+				);
+			if (isExchangeSubmission) {
+				throw new Error(
+					__("Item exchanges require an online connection"),
+				);
+			}
 			if (hasGiftCardRedemption) {
 				throw new Error(
 					__("Gift card redemption requires an online connection"),
 				);
 			}
+			const cashierStore = stores?.employeeStore;
+			if (
+				Number(data.redeemed_customer_credit || 0) > 0 &&
+				!parseBooleanSetting(
+					profile?.posa_allow_offline_customer_credit,
+				)
+			) {
+				throw new Error(
+					__(
+						"Customer credit redemption is disabled offline by this POS Profile. Reconnect to verify the current balance.",
+					),
+				);
+			}
+			const readiness = await readOfflineReadiness(profile);
+			if (readiness.blocked)
+				throw new Error(readiness.warnings.join("\n"));
+			if (readiness.warnings.length)
+				stores?.toastStore?.show({
+					title: __("Offline cache needs attention"),
+					detail: readiness.warnings.join("\n"),
+					color: "warning",
+				});
+			if (cashierStore?.isLocked || !cashierStore?.offlineCashierToken) {
+				throw new Error(
+					__(
+						"Verify a cashier PIN with offline access before saving. Load this POS Profile online first if access is unavailable.",
+					),
+				);
+			}
+			assertOfflineCashierAccess(
+				cashierStore.offlineCashierToken,
+				profile?.name,
+				cashierStore.currentCashier?.user,
+			);
+			submissionDoc._posa_offline_cashier_token =
+				cashierStore.offlineCashierToken;
+			submissionDoc.posa_cashier = cashierStore.currentCashier?.user;
+			captureOfflineInvoiceTime(submissionDoc);
+			doc.posting_date = submissionDoc.posting_date;
+			doc.posting_time = submissionDoc.posting_time;
+			doc.set_posting_time = 1;
 			try {
 				await saveOfflineInvoice({ data, invoice: submissionDoc });
+				stores?.uiStore?.setLastInvoice?.(submissionDoc.posa_client_request_id, { _posa_offline_request_id: submissionDoc.posa_client_request_id });
 				stores?.syncStore?.updatePendingCount();
 				stores?.toastStore?.show({
 					title: __("Invoice saved offline"),
@@ -1108,18 +1211,41 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 		}
 
 		// Online Submission
+		// An offline switch has not changed the server's active cashier. Verify
+		// online before creating the next sale under that mutable server state.
+		if (stores?.employeeStore?.cashierVerifiedOffline) {
+			const unlocked = await stores.employeeStore.requestTerminalUnlock();
+			if (!unlocked)
+				return { cancelled: true, reason: "terminal_locked" };
+		}
 		try {
 			await validateStockBeforeOnlineSubmission(doc, profile, type);
-			const intent = { data, invoice: submissionDoc };
-			persistInvoiceIntentJournal(intent);
-			const outboxPersistPromise = enqueueInvoiceOutboxEntry(
-				intent,
-			).catch((error) => {
-				console.warn(
-					"Invoice intent remains in the synchronous recovery journal",
-					error,
+			const durableInvoice =
+				!isExchangeSubmission &&
+				["Sales Invoice", "POS Invoice"].includes(
+					submissionDoc.doctype || "Sales Invoice",
 				);
-			});
+			const intent = {
+				data,
+				invoice: {
+					...submissionDoc,
+					...(stores?.employeeStore?.offlineCashierToken
+						? {
+								_posa_offline_cashier_token:
+									stores.employeeStore.offlineCashierToken,
+							}
+						: {}),
+				},
+			};
+			if (durableInvoice) persistInvoiceIntentJournal(intent);
+			const outboxPersistPromise = !durableInvoice
+				? Promise.resolve()
+				: enqueueInvoiceOutboxEntry(intent).catch((error) => {
+						console.warn(
+							"Invoice intent remains in the synchronous recovery journal",
+							error,
+						);
+					});
 			if (typeof window !== "undefined") {
 				window.dispatchEvent(
 					new CustomEvent("posa:invoice-submit-dispatched", {
@@ -1175,13 +1301,26 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 				r.message?.message;
 
 			const wasSubmitted =
-				docstatus === 1 ||
-				status === 1 ||
-				(docstatus === undefined && status === undefined);
-			if (wasSubmitted) {
+				Number(docstatus ?? status) === 1 ||
+				(!durableInvoice &&
+					docstatus === undefined &&
+					status === undefined);
+			if (
+				!wasSubmitted &&
+				durableInvoice &&
+				!profile?.posa_allow_submissions_in_background_job
+			) {
+				throw new Error(
+					__(
+						"Submission is not confirmed. The invoice remains in recovery for reconciliation; do not create a replacement sale.",
+					),
+				);
+			}
+			if (wasSubmitted && durableInvoice) {
 				void outboxPersistPromise.then(() =>
-					removeInvoiceOutboxEntry(
+					acknowledgeInvoiceOutbox(
 						submissionDoc.posa_client_request_id,
+						r.message,
 					).catch((error) => {
 						console.warn(
 							"Submitted invoice remains in the durable outbox for idempotent reconciliation",
@@ -1191,6 +1330,7 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 				);
 			}
 			const waitForInvoiceProcessing =
+				!isExchangeSubmission &&
 				Boolean(profile?.posa_allow_submissions_in_background_job) &&
 				!wasSubmitted;
 			const submittedDoctype =
@@ -1257,7 +1397,10 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 				});
 
 				// Background job specific logic
-				if (profile?.posa_allow_submissions_in_background_job) {
+				if (
+					!isExchangeSubmission &&
+					profile?.posa_allow_submissions_in_background_job
+				) {
 					if (onFinishNavigation) onFinishNavigation(true);
 					if (onScheduleBackgroundCheck) {
 						onScheduleBackgroundCheck({
@@ -1305,10 +1448,34 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 			});
 
 			if (stores?.uiStore) {
-				stores.uiStore.setLastInvoice(responseInvoiceName);
+				if (isExchangeSubmission) {
+					stores.uiStore.setLastInvoice(
+						responseInvoiceName,
+						submittedDocument,
+					);
+				} else {
+					stores.uiStore.setLastInvoice(responseInvoiceName);
+				}
 			}
 
 			if (!waitForInvoiceProcessing) {
+				const exchangeSummary = r.message?.exchange_summary;
+				const exchangeDifference = formatFloat(
+					exchangeSummary?.difference_amount || 0,
+					unref(options.currencyPrecision) || 2,
+				);
+				const exchangeDetail =
+					exchangeDifference > 0
+						? __("Customer paid {0} {1}", [
+								doc?.currency || "",
+								Math.abs(exchangeDifference),
+							])
+						: exchangeDifference < 0
+							? __("{0} {1} remains as customer credit", [
+									doc?.currency || "",
+									Math.abs(exchangeDifference),
+								])
+							: __("Even exchange - no payment collected");
 				const submittedDocumentType = resolvePosDocumentDoctype({
 					invoiceType: type,
 					posProfile: profile,
@@ -1326,24 +1493,39 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 									responseInvoiceName,
 								]);
 				stores?.toastStore?.show(
-					hasPostSubmitPaymentWork
+					isExchangeSubmission
 						? {
 								key: `invoice-processing::${responseInvoiceName}`,
-								title: __("Invoice Submitted"),
-								summary: submittedTitle,
-								detail: __(
-									"Processing payment entries for Invoice {0}",
-									[responseInvoiceName],
+								title: __("Item exchange completed"),
+								summary: __(
+									"Return {0} and replacement {1} submitted",
+									[
+										r.message?.return_invoice || "",
+										r.message?.replacement_invoice ||
+											responseInvoiceName,
+									],
 								),
-								color: "info",
-								timeout: -1,
-								loading: true,
-							}
-						: {
-								key: `invoice-processing::${responseInvoiceName}`,
-								title: submittedTitle,
+								detail: exchangeDetail,
 								color: "success",
-							},
+							}
+						: hasPostSubmitPaymentWork
+							? {
+									key: `invoice-processing::${responseInvoiceName}`,
+									title: __("Invoice Submitted"),
+									summary: submittedTitle,
+									detail: __(
+										"Processing payment entries for Invoice {0}",
+										[responseInvoiceName],
+									),
+									color: "info",
+									timeout: -1,
+									loading: true,
+								}
+							: {
+									key: `invoice-processing::${responseInvoiceName}`,
+									title: submittedTitle,
+									color: "success",
+								},
 				);
 			}
 
@@ -1358,6 +1540,18 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 			stockCoordinator.applyInvoiceConsumption(submittedItems, {
 				source: "invoice",
 			});
+			if (
+				isExchangeSubmission &&
+				Array.isArray(r.message?.return_invoice_doc?.items)
+			) {
+				updateLocalStock(r.message.return_invoice_doc.items);
+				stockCoordinator.applyInvoiceConsumption(
+					r.message.return_invoice_doc.items,
+					{
+						source: "exchange-return",
+					},
+				);
+			}
 			const submittedCodes = submittedItems
 				.map((item) => (item ? item.item_code : null))
 				.filter((code) => code !== undefined && code !== null);
@@ -1485,7 +1679,10 @@ export function usePaymentSubmission(options: PaymentSubmissionOptions) {
 				buildSubmissionFailureToast(exc, errorMsg),
 			);
 
-			if (profile?.posa_allow_submissions_in_background_job) {
+			if (
+				!isExchangeSubmission &&
+				profile?.posa_allow_submissions_in_background_job
+			) {
 				if (onFinishNavigation) onFinishNavigation(true);
 				if (onScheduleBackgroundCheck) {
 					onScheduleBackgroundCheck({

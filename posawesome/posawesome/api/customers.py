@@ -186,9 +186,115 @@ def get_customer_group_condition(pos_profile):
 
 
 @frappe.whitelist()
+def get_customer_credit_summary(customer, pos_profile, company=None):
+    """Show an on-demand, company-scoped summary without mixing currencies."""
+    from frappe.permissions import get_user_permissions
+    from .pos_access import get_authorized_pos_profile, require_pos_profile_feature
+
+    profile = get_authorized_pos_profile(pos_profile, company=company)
+    require_pos_profile_feature(profile, "posa_show_customer_balance", _("Customer balance"))
+    company = profile.company
+    customer_doc = frappe.get_doc("Customer", customer)
+    customer_doc.check_permission("read")
+    groups = get_customer_groups(profile)
+    if customer_doc.disabled or (groups and customer_doc.customer_group not in groups):
+        frappe.throw(_("Customer is not available in this POS Profile."), frappe.PermissionError)
+
+    invoice_filters = {
+        "customer": customer_doc.name,
+        "company": company,
+        "docstatus": 1,
+        "outstanding_amount": (">", 0),
+    }
+
+    def totals(filters):
+        rows = frappe.get_list(
+            "Sales Invoice",
+            filters=filters,
+            fields=["party_account_currency", {"SUM": "outstanding_amount", "as": "amount"}],
+            group_by="party_account_currency",
+            order_by="party_account_currency",
+            limit_page_length=0,
+        )
+        return {row.party_account_currency: flt(row.amount) for row in rows if row.party_account_currency}
+
+    date = nowdate()
+    outstanding = overdue = None
+    if frappe.has_permission("Sales Invoice", "read", ignore_share_permissions=True):
+        invoice_filters["posting_date"] = ("<=", date)
+        outstanding = totals(invoice_filters)
+        overdue = totals({**invoice_filters, "due_date": ("<", date)})
+
+    last_payment = None
+    if frappe.has_permission("Payment Entry", "read", ignore_share_permissions=True):
+        payments = frappe.get_list(
+            "Payment Entry",
+            filters={
+                "company": company,
+                "party_type": "Customer",
+                "party": customer_doc.name,
+                "payment_type": "Receive",
+                "docstatus": 1,
+                "posting_date": ("<=", date),
+            },
+            fields=["posting_date", "paid_amount", "paid_from_account_currency"],
+            order_by="posting_date desc, creation desc, name desc",
+            limit_page_length=1,
+        )
+        if payments:
+            payment = payments[0]
+            last_payment = {
+                "date": cstr(payment.posting_date),
+                "amount": flt(payment.paid_amount),
+                "currency": payment.paid_from_account_currency,
+            }
+
+    currency = frappe.get_cached_value("Company", company, "default_currency")
+    available_credit = None
+    # ERPNext credit exposure includes orders and ledger activity outside invoice lists.
+    # Restrict this company-wide aggregate to users with unrestricted accounts access.
+    user = frappe.session.user
+    restricted = set(get_user_permissions(user)) - {"Company", "Customer"}
+    can_read_exposure = (
+        "Accounts Manager" in frappe.get_roles(user)
+        and not restricted
+        and all(
+            frappe.has_permission(doctype, "read", ignore_share_permissions=True)
+            for doctype in ("GL Entry", "Sales Order", "Delivery Note")
+        )
+    )
+    if user == "Administrator" or can_read_exposure:
+        from erpnext.selling.doctype.customer import customer as customer_api
+
+        settings = getattr(customer_api, "get_credit_limit_settings", None)
+        if callable(settings):
+            limit, bypass = settings(customer_doc.name, company)
+        else:
+            # Earlier v16 releases expose the limit alone and include open orders
+            # when checking the customer's exposure.
+            limit = customer_api.get_credit_limit(customer_doc.name, company)
+            bypass = False
+        if limit > 0:
+            exposure = customer_api.get_customer_outstanding(
+                customer_doc.name, company, ignore_outstanding_sales_order=bypass
+            )
+            available_credit = max(0, flt(limit - exposure))
+
+    return {
+        "company": company,
+        "currency": currency,
+        "as_of": date,
+        "outstanding": outstanding,
+        "overdue": overdue,
+        "available_credit": available_credit,
+        "last_payment": last_payment,
+    }
+
+
+@frappe.whitelist()
 def get_customer_balance(customer, company=None):
     if not customer:
-        return {"balance": 0, "customer_name": None, "currency": None}
+        return {"balance": None, "customer_name": None, "currency": None}
 
     if not company:
         if frappe.db.exists("DocType", "POS Session"):
@@ -208,21 +314,21 @@ def get_customer_balance(customer, company=None):
         customer_name = frappe.db.get_value("Customer", customer, "customer_name")
 
         dashboard_info = get_dashboard_info("Customer", customer)
-        company_data = [d for d in dashboard_info if d.get("company") == company]
+        company_data = [d for d in (dashboard_info or []) if d.get("company") == company]
 
-        if company_data:
-            balance = flt(company_data[0].get("total_unpaid", 0))
+        if company_data and company_data[0].get("total_unpaid") is not None:
+            balance = flt(company_data[0]["total_unpaid"])
         else:
-            balance = 0
+            balance = None
 
         return {
             "balance": balance,
-            "customer_name": customer_name,
+            "customer_name": customer_name if dashboard_info is not None else None,
             "currency": company_data[0].get("currency") if company_data else None,
         }
     except Exception as e:
         frappe.log_error(frappe.get_traceback(), _("Error fetching customer balance"))
-        return {"balance": 0, "customer_name": None, "currency": None}
+        return {"balance": None, "customer_name": None, "currency": None}
 
 
 @frappe.whitelist()

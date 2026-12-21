@@ -2,6 +2,7 @@
 	<v-app class="container1 posapp pos-theme-root" :class="rtlClasses">
 		<AppLoadingOverlay :visible="globalLoading" />
 		<UpdatePrompt />
+		<SafeRefreshDialog />
 		<v-main class="main-content">
 			<ClosingDialog />
 			<Navbar
@@ -82,6 +83,8 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch, getCurrentInstance } from "vue";
+import { useCheckoutPalette } from "../composables/core/useCheckoutPalette";
+import SafeRefreshDialog from "../components/ui/SafeRefreshDialog.vue";
 // Note paths updated to be relative to layouts/ directory
 import Navbar from "../components/Navbar.vue";
 import ClosingDialog from "../components/pos/shell/ClosingDialog.vue";
@@ -165,22 +168,6 @@ import {
 } from "../utils/bootstrapWarningVisibility";
 import { resolveOfflineQueueReadiness } from "../utils/offlineQueueReadiness";
 
-/**
- * Frappe Desk UI selectors to hide in POS view.
- */
-const FRAPPE_NAV_SELECTORS = [
-	".body-sidebar-container",
-	".body-sidebar",
-	".desk-sidebar",
-	".app-sidebar",
-	".layout-side-section",
-	".page-head",
-	".navbar.navbar-default.navbar-fixed-top",
-	".sidebar-overlay",
-];
-
-const FRAPPE_NAV_SELECTOR_STRING = FRAPPE_NAV_SELECTORS.join(", ");
-
 // Composable setup
 const { rtlClasses } = useRtl();
 // Use the global theme plugin via inject or assume it's available on globalProperties if not using composable yet
@@ -197,6 +184,7 @@ const OFFLINE_SYNC_TIMER_INTERVAL_MS = 60_000;
 const PRODUCT_SYNC_SETTLE_TIMEOUT_MS = 120_000;
 const PRODUCT_SYNC_SETTLE_POLL_MS = 250;
 const PRODUCT_CATALOG_BOOTSTRAP_GRACE_MS = 20_000;
+const CUSTOMER_BOOTSTRAP_GRACE_MS = 20_000;
 
 // Utils
 const createFallbackLoadingScope = () =>
@@ -231,6 +219,7 @@ const pricingRulesStore = usePricingRulesStore();
 
 // UI Store State
 const { posProfile, lastInvoiceId, posOpeningShift } = storeToRefs(uiStore);
+useCheckoutPalette(posProfile);
 
 const { pendingInvoicesCount } = storeToRefs(syncStore);
 const { loadProgress, customersLoaded, selectedCustomer } = storeToRefs(customersStore);
@@ -299,8 +288,6 @@ const startupBootstrapWarningsReady = ref(false);
 const offlineQueueInitializationError = ref(null);
 const startupOfflineWarmupInFlight = ref(false);
 const startupOfflineWarmupKey = ref("");
-let _sidebarObserver = null;
-let _navPollTimer = null;
 let removeBootstrapSnapshotListener = null;
 let cacheCapacityWarningShown = false;
 
@@ -309,6 +296,16 @@ const eventBus = instance?.proxy?.eventBus;
 
 // Initialize loading sources immediately in setup so watchers can mark them 100%
 initLoadingSources(["init", "items", "customers"]);
+scheduleSourceRelease("customers", CUSTOMER_BOOTSTRAP_GRACE_MS, () => {
+	traceStartupEvent("ui.customer_database_progress", "timeout", {
+		progress: loadProgress.value,
+	});
+	toastStore.show({
+		title: __("Customer database is still loading"),
+		detail: __("Customer loading continues in the background."),
+		color: "warning",
+	});
+});
 scheduleSourceRelease("items", PRODUCT_CATALOG_BOOTSTRAP_GRACE_MS, () => {
 	if (itemsLoaded.value) return;
 	traceStartupEvent("ui.product_catalog_progress", "timeout", {
@@ -354,8 +351,8 @@ const networkLifecycle = useNetworkLifecycle({
 
 const customerReadiness = useCustomerReadiness({
 	profile: posProfile,
-	isOnline: () => navigator.onLine,
-	isManualOffline: getIsManualOffline,
+	isOnline: () => networkOnline.value && serverOnline.value,
+	isManualOffline: () => manualOffline.value || getIsManualOffline(),
 	setProfile: customersStore.setPosProfile,
 	load: customersStore.get_customer_names,
 	onProfileReady: () => {
@@ -575,13 +572,14 @@ async function refreshOfflineProductCatalog() {
 	}
 }
 
-async function callOfflineSyncMethod(method, args = {}) {
+async function callOfflineSyncMethod(method, args = {}, options = {}) {
 	if (typeof frappe === "undefined" || typeof frappe.call !== "function") {
 		throw new Error("Frappe call API is unavailable");
 	}
 	const response = await frappe.call({
 		method,
 		args,
+		...options,
 	});
 	return typeof response?.message === "undefined" ? response || {} : response.message;
 }
@@ -740,7 +738,7 @@ const bootstrapRecoveryMessage = computed(() => {
 	}
 
 	return __(
-		"If the warning persists, open Settings > Offline & Sync, then run Refresh Offline Data or Rebuild Offline Data.",
+		"If the warning persists, open Quick Tools > Offline & Sync and refresh offline data. Ask a settings manager if a rebuild is needed.",
 	);
 });
 const bootstrapWarningTooltip = computed(() => {
@@ -816,6 +814,13 @@ watch(
 	},
 	{ deep: true, immediate: true },
 );
+
+watch(serverOnline, (online) => {
+	if (!online) return;
+	void itemsStore.resumeCatalogInitialization().catch((error) => {
+		console.error("Failed to resume POS item catalog initialization", error);
+	});
+});
 
 watch(
 	() => [
@@ -921,12 +926,11 @@ watch(
 
 // Lifecycle Hooks
 onMounted(() => {
-	pollForFrappeNav();
+	document.body.classList.add("posa-checkout-active");
 	removeBootstrapSnapshotListener = listenForBootstrapSnapshotUpdates(() => {
 		evaluateBootstrapSnapshot({ allowPrompt: false });
 	});
 
-	window.addEventListener("resize", adjust_frappe_sidebar_offset);
 	// initLoadingSources move to setup to catch early store readiness
 	initializeData();
 	bootSync.start();
@@ -939,6 +943,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	clearSourceRelease("items");
+	clearSourceRelease("customers");
 	updateChecks.stop();
 	if (removeBootstrapSnapshotListener) {
 		removeBootstrapSnapshotListener();
@@ -956,36 +961,10 @@ onBeforeUnmount(() => {
 		eventBus.off("sync_invoices");
 	}
 
-	window.removeEventListener("resize", adjust_frappe_sidebar_offset);
-
-	if (_navPollTimer) {
-		clearTimeout(_navPollTimer);
-		_navPollTimer = null;
-	}
-
-	if (_sidebarObserver) {
-		_sidebarObserver.disconnect();
-		_sidebarObserver = null;
-	}
+	document.body.classList.remove("posa-checkout-active");
 });
 
 // Methods
-const pollForFrappeNav = (maxAttempts = 50, interval = 100) => {
-	let attempts = 0;
-	const checkAndRemove = () => {
-		attempts++;
-		const hasSidebar = FRAPPE_NAV_SELECTORS.some((sel) => document.querySelector(sel));
-
-		if (hasSidebar || attempts >= maxAttempts) {
-			remove_frappe_nav();
-			setup_sidebar_observer();
-		} else {
-			_navPollTimer = setTimeout(checkAndRemove, interval);
-		}
-	};
-	checkAndRemove();
-};
-
 const notifyCacheCapacityIfActionable = (usage = {}) => {
 	const pendingInvoices = getPendingOfflineInvoiceCount();
 	const pendingCashMovements = getPendingOfflineCashMovementCount();
@@ -1055,9 +1034,6 @@ const initializeData = async () => {
 	const openingData = getValidCachedOpeningForCurrentUser(getOpeningStorage(), frappe?.session?.user);
 	if (openingData) {
 		uiStore.setRegisterData(openingData);
-		if (navigator.onLine) {
-			await refreshTaxInclusiveSetting();
-		}
 	}
 
 	if (queueHealthCheck()) {
@@ -1208,7 +1184,7 @@ const handleRebuildOfflineData = async () => {
 	toastStore.show({
 		title: __("Offline rebuild guidance"),
 		detail: __(
-			"If stale data remains, open Settings > Offline & Sync and run Rebuild Offline Data again while online.",
+			"If stale data remains, open Quick Tools > Offline & Sync and run Rebuild Offline Data again while online.",
 		),
 		color: "warning",
 	});
@@ -1276,47 +1252,6 @@ const handleUpdateAfterDelete = () => {
 	// Handle update after delete
 };
 
-const remove_frappe_nav = () => {
-	FRAPPE_NAV_SELECTORS.forEach((selector) => {
-		const elements = document.querySelectorAll(selector);
-		elements.forEach((el) => el.remove());
-	});
-
-	document.documentElement.style.setProperty("--posa-desk-sidebar-width", "0px");
-};
-
-const setup_sidebar_observer = () => {
-	if (_sidebarObserver) {
-		_sidebarObserver.disconnect();
-	}
-
-	const observer = new MutationObserver((mutations) => {
-		for (const mutation of mutations) {
-			for (const node of mutation.addedNodes) {
-				if (node.nodeType === Node.ELEMENT_NODE) {
-					if (
-						node.matches(FRAPPE_NAV_SELECTOR_STRING) ||
-						node.querySelector(FRAPPE_NAV_SELECTOR_STRING)
-					) {
-						remove_frappe_nav();
-						return;
-					}
-				}
-			}
-		}
-	});
-
-	observer.observe(document.body, {
-		childList: true,
-		subtree: true,
-	});
-
-	_sidebarObserver = observer;
-};
-
-const adjust_frappe_sidebar_offset = () => {
-	document.documentElement.style.setProperty("--posa-desk-sidebar-width", "0px");
-};
 </script>
 
 <style scoped>

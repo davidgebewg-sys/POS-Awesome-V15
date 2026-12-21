@@ -1,4 +1,4 @@
-import { sendRawToQz } from "./qzTray";
+import { prepareQzPrinter, sendRawToQz } from "./qzTray";
 import { parseBooleanSetting } from "../utils/stock";
 
 declare const frappe: any;
@@ -10,6 +10,7 @@ export interface RawDocumentPrintOptions {
 	profile?: Record<string, any> | null;
 	printerName?: string;
 	widthChars?: number;
+	localOnly?: boolean;
 }
 
 const ESC = "\x1B";
@@ -159,7 +160,10 @@ function itemRate(item: Record<string, any>) {
 	return item.rate ?? item.price_list_rate ?? item.base_rate ?? 0;
 }
 
-function taxAmount(row: Record<string, any>) {
+function taxAmount(row: Record<string, any>, hasDiscount: boolean) {
+	if (hasDiscount && row.tax_amount_after_discount_amount != null) {
+		return row.tax_amount_after_discount_amount;
+	}
 	return row.tax_amount ?? row.base_tax_amount ?? row.tax_amount_after_discount_amount ?? 0;
 }
 
@@ -172,6 +176,10 @@ function addHeader(lines: string[], doc: Record<string, any>, options: RawDocume
 	if (company) lines.push(center(company, width));
 	lines.push(center(docTitle(options.doctype), width));
 	lines.push(line(width, "="));
+	if (doc._posa_receipt_label) {
+		lines.push(...wrap(doc._posa_receipt_label, width));
+		lines.push(...wrap(`${translate("Request")}: ${doc.posa_client_request_id || ""}`, width));
+	}
 	lines.push(leftRight(translate("No"), options.name || doc.name, width));
 	const date = [docDate(doc), docTime(doc)].filter(Boolean).join(" ");
 	if (date) lines.push(leftRight(translate("Date"), date, width));
@@ -248,12 +256,13 @@ function addPaymentEntryDetails(lines: string[], doc: Record<string, any>, width
 
 function addTotals(lines: string[], doc: Record<string, any>, width: number) {
 	const currency = doc.currency || doc.base_currency || "";
+	const hasDiscount = toNumber(doc.discount_amount) !== 0;
 	lines.push(line(width));
 
 	if (doc.net_total !== undefined || doc.total !== undefined) {
 		lines.push(leftRight(translate("Net Total"), formatAmount(doc.net_total ?? doc.total, currency), width));
 	}
-	if (toNumber(doc.discount_amount) !== 0) {
+	if (hasDiscount) {
 		lines.push(leftRight(translate("Discount"), formatAmount(doc.discount_amount, currency), width));
 	}
 	if (toNumber(doc.total_taxes_and_charges) !== 0) {
@@ -262,7 +271,7 @@ function addTotals(lines: string[], doc: Record<string, any>, width: number) {
 
 	const taxes = Array.isArray(doc.taxes) ? doc.taxes : [];
 	for (const tax of taxes) {
-		const amount = toNumber(taxAmount(tax));
+		const amount = toNumber(taxAmount(tax, hasDiscount));
 		if (amount === 0) continue;
 		lines.push(leftRight(`  ${tax.description || tax.account_head || translate("Tax")}`, formatAmount(amount, currency), width));
 	}
@@ -342,6 +351,10 @@ export function buildEscPosDocument(doc: Record<string, any>, options: RawDocume
 }
 
 async function loadDocument(options: RawDocumentPrintOptions) {
+	if (options.localOnly) {
+		if (!options.doc) throw new Error(translate("The local receipt document is missing."));
+		return options.doc;
+	}
 	if (options.name && typeof frappe !== "undefined" && frappe?.call) {
 		try {
 			const response = await frappe.call({
@@ -367,6 +380,13 @@ export async function printRawDocumentViaQz(options: RawDocumentPrintOptions) {
 		throw new Error(translate("Invalid raw print document details."));
 	}
 
+	// Check the local printer before making a document API request so fallback is immediate.
+	const printerName = await prepareQzPrinter(
+		options.printerName,
+		options.profile,
+		options.localOnly,
+	);
+
 	const doc = await loadDocument(options);
 	if (!doc) {
 		throw new Error(translate("Unable to load document for raw printing."));
@@ -380,5 +400,5 @@ export async function printRawDocumentViaQz(options: RawDocumentPrintOptions) {
 		},
 		options,
 	);
-	await sendRawToQz(rawData, options.printerName || options.profile?.posa_qz_printer_name);
+	await sendRawToQz(rawData, printerName);
 }

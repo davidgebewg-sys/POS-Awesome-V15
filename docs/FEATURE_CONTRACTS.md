@@ -4,6 +4,15 @@ This file defines how major POS features are connected.
 
 Codex must check this file before changing any related feature.
 
+## Workspace Layout Contract
+
+- Layout preferences change presentation only; profile-controlled visibility and sale actions retain their existing authorization and business behavior.
+- Card widths retain the legacy 3–12 span representation but accept fractional spans. Button widths accept percentage numbers alongside legacy Auto/Single/Double presets. Never round saved continuous widths to layout columns.
+- Table columns use pixel widths through the shared column-width composable. Cards and buttons share gap-aware percentage/pixel conversion so one pointer pixel produces one rendered pixel.
+- Preview edits stay in memory until Apply. Cancel, scope changes, interrupted pointers and unmounts must stop active interactions and preserve the appropriate saved/preview snapshot.
+- Preferences remain browser-local and scoped to the existing cashier/profile/view keys. No layout preference enters invoice, offline outbox, printing or report payloads.
+- Motion must respect reduced-motion preferences and must never delay live pointer resizing. Automatic narrow-screen layouts remain responsive; explicit card widths can still be edited on narrow POS panes.
+
 ---
 
 ## 1. Pricing Contract
@@ -60,6 +69,13 @@ Rules:
 - Zero rate should not be created unless explicitly allowed.
 - Total discount must match printed and submitted invoice values.
 - Discount logic should not be duplicated across screens.
+- Under the POS Profile's `POS Supervisor Override` below-cost policy, draft
+  invoice saves may defer pending approval so PAY can open the payment screen.
+  Explicit approval on a draft still requires server authorization and a reason.
+  Submission APIs (including background submission) and document submit hooks
+  must require approval and record the server-resolved actor and floor details.
+  Draft validation must not cache success that bypasses submission checks.
+  Block, missing-cost, locked-item, and non-discountable policies still apply.
 
 ---
 
@@ -125,6 +141,61 @@ Rules:
 - Multi-currency sync must cover price-list, invoice, company, and payment
   account currencies, including dated Currency Exchange records.
 - Disabled, deleted, or out-of-scope pricing records must be removed locally.
+- Offline cashier switching uses PIN-encrypted, server-signed grants scoped to
+  the authenticated terminal user and authorized POS Profile. Cached names and
+  client-supplied cashier fields are never replay authorization.
+- Offline grants allow sales for the POS Profile's configured duration after
+  preparation (1–168 hours, default 24). Duration changes apply to newly issued
+  grants. Sync validates the
+  sale capture instant against the grant and rechecks enabled status, profile
+  membership, and PIN version. Valid sales may replay for up to 30 days.
+- Offline switching does not grant supervisor permissions or create a new
+  Frappe login/opening shift. The next online sale requires online PIN verification.
+- Invoice posting date/time is captured before offline persistence and printing,
+  using the site timezone when available. Explicit manual posting controls are
+  preserved; retries must never replace sale time with reconnect time.
+- Recovery acknowledges an invoice only with a named submitted document
+  (`docstatus`/numeric `status` 1). Drafts, lost responses, exhausted retries and
+  active sync leases remain pending/reviewable. Manual retry keeps the original
+  request identity; reconciliation verifies the server before local completion.
+- Pending counts include dead-letter and outbox-only records. Coordinator
+  adoption preserves legacy requests and serializes cross-tab delivery claims.
+- A local invoice may be deleted only before any send attempt; both queue copies
+  and its local stock reservation must be handled together. Uncertain sends
+  require reconciliation. Cache clearing must preserve unsynced writes and carts.
+- Cart recovery is isolated by terminal user, cashier, company, POS Profile,
+  warehouse, opening shift and browser tab. It reuses the invoice builder/loader,
+  retains request identity and never restores a queued/completed sale as a new
+  cart. Credentials and supervisor approvals are not restored from cart snapshots.
+- After browser-session loss, adoption is explicit, requires an empty current
+  cart and the identical terminal/cashier/POS/opening scope, and uses browser
+  ownership locks to avoid taking a live tab's saved cart. The source remains
+  intact until invoice loading and destination persistence succeed. Old snapshots
+  without ownership evidence are retained for review, never guessed to be idle.
+- POS Profile controls maximum offline cache age, Warn/Block behavior and
+  explicit offline customer-credit redemption. Missing/stale records are never
+  labelled fresh merely because a snapshot exists.
+- Sync adapter completion must carry the same profile/company/warehouse scope
+  into the coordinator's persisted state. Readiness displays and checkout share
+  that evidence; legacy null scopes require an online refresh, not an automatic
+  freshness upgrade. Recovery customer labels must never rewrite queued payloads.
+- Local stock uses signed stock-UOM quantities. Refreshing server stock retains
+  this device's unresolved reservations; availability on another disconnected
+  terminal cannot be guaranteed and server stock checks remain authoritative.
+- Cashier handover summaries/logs describe this device's offline sales for the
+  current opening shift, grouped by currency. They do not create an accounting
+  closing balance or change the opening-shift owner. An active exchange cannot
+  move to another cashier.
+- Invoice recovery supports Sales Invoice/POS Invoice only. Orders and quotations
+  must retain their own online submission workflows.
+- Safe Refresh flushes the scoped cashier cart and persistence queue, presents
+  pending-work counts, and rechecks before navigation. Active payment/recovery,
+  exchanges and sync operations block it. It never clears cache or submits work;
+  expired delivery leases remain durable and do not permanently block reload.
+  Device-wide saved cart and submission journal counts are shown separately from
+  pending invoices: these journals can block cache deletion even with zero
+  pending invoices. Cache-clear failures show their underlying error in the
+  notification detail; they never bypass the recovery-data protection.
 
 ---
 
@@ -152,6 +223,14 @@ Rules:
 - Receipt formatting changes must not change business calculations.
 - Print output should not calculate totals differently from the invoice payload.
 - Print settings should respect POS Profile configuration where applicable.
+- Pending offline receipts can be reprinted from the durable recovery queue.
+  Copies show their request identity and pending/draft status, retain original
+  dates and amounts, and must not mutate the invoice, stock or delivery state.
+  Server-draft copies require the profile's existing draft-print permission.
+- Local raw printing must not fetch a replacement server document. Offline HTML
+  and raw QZ receipts share paid/change normalization; uncertain QZ failures
+  require explicit browser-fallback consent. Synced official receipts retain the
+  server history/print workflow, not the local pending request ID as a docname.
 
 ---
 
@@ -235,3 +314,34 @@ Rules:
 - Print and receipt logic must respect POS Profile print settings where applicable.
 - Offline cache must load and store POS Profile-dependent data safely.
 - Custom POS Profile fields must be considered when present.
+
+---
+
+## 9. Item Exchange Contract
+
+Item exchange is linked with:
+
+- Original submitted Sales Invoice
+- Return Sales Invoice
+- Replacement Sales Invoice
+- Customer and receivable account
+- Pricing, discounts, taxes, UOM, and stock validation
+- Payment difference and customer credit
+- POS Profile return and exchange settings
+- ERPNext payment reconciliation
+- Printing, reports, and exchange audit records
+
+Rules:
+
+- Return and replacement documents must be submitted together in one online request.
+- Both documents must use the same company, POS Profile, customer, and currency.
+- The customer pays only the positive difference after applying the return credit.
+- Excess return value remains customer credit unless an explicit refund flow is implemented.
+- Exchange submission must be idempotent and must not use the offline invoice outbox.
+- ERPNext/Frappe version 15 and 16 must use their supported credit-note reconciliation contract.
+- POS Invoice mode must remain disabled until an equivalent reconciliation path is verified.
+- Cancelling an exchange must reverse the reconciliation journal before cancelling the replacement and return invoices.
+- Completed exchange audit records must not be deleted until every linked submitted document has been cancelled.
+- An in-progress online exchange must survive a same-tab refresh without changing cashier, POS Profile, company, or opening shift scope.
+- A lost submit response must recover the completed exchange by client request ID instead of creating another return or replacement invoice.
+- Persisted exchange state must be cleared when the exchange finishes, is cancelled, expires, or belongs to a different cashier/POS scope.

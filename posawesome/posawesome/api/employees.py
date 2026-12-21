@@ -64,7 +64,7 @@ def _get_user_doc(user: str):
 
 def _get_user_pin(user_doc) -> str:
     try:
-        return str(user_doc.get_password("posa_pos_pin") or "").strip()
+        return str(user_doc.get_password("posa_pos_pin", raise_exception=False) or "").strip()
     except Exception:
         frappe.log_error(
             frappe.get_traceback(),
@@ -308,7 +308,7 @@ def _require_pin_management_access(profile_name: str, target_user: str) -> str:
 
 
 @frappe.whitelist()
-def get_terminal_employees(pos_profile=None):
+def get_terminal_employees(pos_profile=None, include_offline_access=False):
     profile_name = _authorize_terminal_profile(pos_profile)
 
     users = _get_terminal_users(profile_name)
@@ -349,6 +349,16 @@ def get_terminal_employees(pos_profile=None):
                 or bool(row.get("posa_is_pos_supervisor", 0)),
             }
         )
+
+    if include_offline_access in (True, 1, "1", "true"):
+        from posawesome.posawesome.api.offline_cashier import create_offline_cashier_access
+
+        for employee in employees:
+            pin = _get_user_pin(_get_user_doc(employee["user"]))
+            if pin and 4 <= len(pin) <= 8:
+                employee["offline_access"] = create_offline_cashier_access(
+                    profile_name, employee["user"], pin
+                )
 
     return employees
 
@@ -441,9 +451,12 @@ def save_cashier_pin(pos_profile=None, user=None, new_pin=None, current_pin=None
     user_doc.set("posa_pos_pin", next_pin)
     user_doc.save(ignore_permissions=True)
 
-    return {
+    result = {
         "user": user_doc.name,
         "full_name": user_doc.full_name or user_doc.name,
         "has_pin": True,
         "is_supervisor": _is_pos_supervisor(user_doc),
     }
+    if not existing_pin and user == get_authenticated_pos_user():
+        result.update(verify_terminal_employee_pin(profile_name, user, next_pin))
+    return result

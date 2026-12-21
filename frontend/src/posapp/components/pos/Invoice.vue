@@ -2,9 +2,23 @@
 	<!-- Main Invoice Wrapper -->
 	<div
 		class="pa-0 invoice-shell"
-		:class="{ 'invoice-shell--counter-grid': isCounterGridPresentation }"
+		:class="{ 'invoice-shell--counter-grid': isCounterGridPresentation, 'invoice-shell--retail': isRetailPresentation }"
 		:data-testid="isCounterGridPresentation ? 'counter-grid-invoice' : 'classic-invoice'"
 	>
+		<v-alert v-if="cartRecoveryError" type="error" variant="tonal" data-test="cart-recovery-error">{{ cartRecoveryError }}</v-alert>
+		<v-alert v-else-if="cartRecoveryMessage" type="info" variant="tonal" closable @click:close="cartRecoveryMessage = ''">{{ cartRecoveryMessage }}</v-alert>
+		<SavedCartRecovery
+			:candidates="cartRecoveryCandidates"
+			:warning="cartRecoveryReviewWarning"
+			:busy="cartRecoveryBusy"
+			:has-items="items.length > 0"
+			@recover="recoverSavedCart"
+			@refresh="refreshSavedCarts"
+		/>
+		<v-overlay :model-value="cartRecoveryBusy" persistent class="align-center justify-center">
+			<v-progress-circular indeterminate color="primary" />
+			<span>{{ __("Recovering saved cart") }}</span>
+		</v-overlay>
 		<!-- Cancel Sale Confirmation Dialog -->
 		<CancelSaleDialog v-model="cancel_dialog" @confirm="cancel_invoice" />
 
@@ -32,26 +46,48 @@
 					type="info"
 					density="compact"
 					class="invoice-status-alert mb-0"
-					v-if="pos_profile.create_pos_invoice_instead_of_sales_invoice"
+					v-if="pos_profile.create_pos_invoice_instead_of_sales_invoice && !isRetailPresentation"
 				>
 					{{ __("Invoices saved as POS Invoices") }}
 				</v-alert>
-				<div class="invoice-sections">
-					<div class="invoice-top-grid">
+				<div v-if="isRetailPresentation" class="retail-sale-head" data-testid="retail-sale-head">
+					<div class="retail-sale-head__copy">
+						<span class="retail-eyebrow">{{ isReturnInvoice ? __("Current return") : __("Current sale") }}</span>
+						<strong class="retail-sale-head__number">{{ invoice_doc?.name || __("New sale") }}</strong>
+					</div>
+					<span class="retail-badge retail-badge--info">
+						<v-icon icon="mdi-information-outline" size="16" />
+						{{
+							pos_profile.create_pos_invoice_instead_of_sales_invoice
+								? __("Saved as POS Invoice")
+								: __("Saved as Sales Invoice")
+						}}
+					</span>
+				</div>
+				<InvoiceCardLayout
+					class="invoice-sections"
+						:inline-headers="isCounterGridPresentation"
+					:user="invoiceLayoutUser"
+					:profile="pos_profile?.name || ''"
+					:enabled="enabledInvoiceCards"
+					:compact="isRetailPresentation"
+				>
+					<template #customer>
 						<v-card flat class="invoice-section-card pos-themed-card">
 							<div class="invoice-section-heading">
 								<h3 class="invoice-section-heading__title">{{ __("Customer Details") }}</h3>
 							</div>
 							<InvoiceCustomerSection
+								:compact="isRetailPresentation"
 								ref="customerSection"
 								:pos_profile="pos_profile"
 								:invoiceTypes="invoiceTypes"
 								v-model="invoiceType"
 							/>
 						</v-card>
-
+					</template>
+					<template #delivery>
 						<v-card
-							v-if="pos_profile.posa_use_delivery_charges"
 							flat
 							class="invoice-section-card pos-themed-card"
 						>
@@ -76,28 +112,36 @@
 								"
 							/>
 						</v-card>
-					</div>
+					</template>
 
-					<div class="invoice-meta-grid">
+					<template #posting>
 						<v-card
-							v-if="pos_profile.posa_allow_change_posting_date"
 							flat
 							class="invoice-section-card pos-themed-card"
 						>
 							<div class="invoice-section-heading">
 								<h3 class="invoice-section-heading__title">
-									{{ __("Posting and Price List") }}
+									{{ pos_profile?.posa_allow_change_posting_date || showPriceListDropdown
+										? __("Posting and Price List")
+										: __("Customer Account") }}
 								</h3>
 							</div>
 							<PostingDateRow
+								:compact="isRetailPresentation"
+								show-standalone-balance
+								:inline-controls="isCounterGridPresentation"
 								ref="postingDateComponent"
 								:pos_profile="pos_profile"
 								:posting_date_display="posting_date_display"
 								:customer_balance="customer_balance"
+								:customer="customer"
+								:online="isOnline"
 								:customer_balance_currency="customer_balance_currency"
 								:balance_loading="customer_balance_loading"
 								:price-list="selected_price_list"
 								:price-lists="price_lists"
+								:show-price-list="showPriceListDropdown"
+								:price-list-disabled="!canSelectPriceList || priceListSwitching"
 								:formatCurrency="formatCurrency"
 								:currencySymbol="currencySymbol"
 								@update:posting_date_display="
@@ -105,16 +149,12 @@
 										posting_date_display = val;
 									}
 								"
-								@update:priceList="
-									(val) => {
-										selected_price_list = val;
-									}
-								"
+								@update:priceList="selectPriceList"
 							/>
 						</v-card>
-
+					</template>
+					<template #currency>
 						<v-card
-							v-if="pos_profile.posa_allow_multi_currency"
 							flat
 							class="invoice-section-card pos-themed-card"
 						>
@@ -149,79 +189,78 @@
 								"
 							/>
 						</v-card>
-					</div>
+					</template>
 
-					<v-card flat class="invoice-section-card invoice-items-card pos-themed-card">
-						<div class="invoice-section-heading">
-							<h3 class="invoice-section-heading__title">{{ __("Invoice Items") }}</h3>
-						</div>
-						<div class="items-table-wrapper">
-							<InvoiceItemsActionToolbar
-								ref="actionToolbar"
-								:itemSearch="itemSearch"
-								:availableColumns="available_columns"
-								:selectedColumns="selected_columns"
-								@update:itemSearch="itemSearch = $event"
-								@update:selectedColumns="
-									(cols) => {
-										setSelectedColumns(cols);
-										saveColumnPreferences();
-									}
-								"
-							/>
+					<template #items>
+						<v-card flat class="invoice-section-card invoice-items-card pos-themed-card">
+							<div class="invoice-section-heading">
+								<h3 class="invoice-section-heading__title">{{ __("Invoice Items") }}</h3>
+							</div>
+							<div class="items-table-wrapper" :class="{ 'items-table-wrapper--retail': isRetailPresentation }">
+								<InvoiceItemsActionToolbar
+									v-if="!isRetailPresentation"
+									ref="actionToolbar"
+									:itemSearch="itemSearch"
+									@update:itemSearch="itemSearch = $event"
+								/>
 
-							<ItemsTable
-								ref="itemsTableRef"
-								:headers="items_headers"
-								v-model:expanded="expanded"
-								:itemsPerPage="itemsPerPage"
-								:itemSearch="itemSearch"
-								:pos_profile="pos_profile"
-								:invoiceType="invoiceType"
-								:stock_settings="stock_settings"
-								:displayCurrency="displayCurrency"
-								:formatFloat="formatFloat"
-								:formatCurrency="formatCurrency"
-								:currencySymbol="currencySymbol"
-								:isNumber="isNumber"
-								:setFormatedQty="setFormatedQty"
-								:setFormatedCurrency="setFormatedCurrency"
-								:calcPrices="calc_prices"
-								:calcUom="calc_uom"
-								:setSerialNo="set_serial_no"
-								:setBatchQty="set_batch_qty"
-								:refreshBatchSerialData="refreshBatchSerialData"
-								:validateDueDate="validate_due_date"
-								:removeItem="remove_item"
-								:subtractOne="subtract_one"
-								:addOne="add_one"
-								:toggleOffer="toggleOffer"
-								:changePriceListRate="change_price_list_rate"
-								:isNegative="isNegative"
-								:counter-grid="isCounterGridPresentation"
-								@update:expanded="handleExpandedUpdate"
-								@batch-serial-changed="handleBatchSerialChanged"
-								@reorder-items="handleItemReorder"
-								@add-item-from-drag="handleItemDrop"
-								@show-drop-feedback="
-									(isDragging) => showDropFeedback(isDragging, itemsTableRef)
-								"
-								@item-dropped="showDropFeedback(false, itemsTableRef)"
-								@view-packed="openPackedItems"
-								@edit-item="openItemQuickEditForItem"
-							/>
+								<ItemsTable
+									ref="itemsTableRef"
+									:presentation="isRetailPresentation ? 'retail' : 'classic'"
+									:headers="items_headers"
+									v-model:expanded="expanded"
+									:itemsPerPage="itemsPerPage"
+									:itemSearch="itemSearch"
+									:preference-user="currentCashier?.user || ''"
+									:pos_profile="pos_profile"
+									:invoiceType="invoiceType"
+									:is-return-invoice="isReturnInvoice"
+									:stock_settings="stock_settings"
+									:displayCurrency="displayCurrency"
+									:formatFloat="formatFloat"
+									:formatCurrency="formatCurrency"
+									:currencySymbol="currencySymbol"
+									:isNumber="isNumber"
+									:setFormatedQty="setFormatedQty"
+									:setFormatedCurrency="setFormatedCurrency"
+									:calcPrices="calc_prices"
+									:calcUom="calc_uom"
+									:setSerialNo="set_serial_no"
+									:setBatchQty="set_batch_qty"
+									:refreshBatchSerialData="refreshBatchSerialData"
+									:validateDueDate="validate_due_date"
+									:removeItem="remove_item"
+									:subtractOne="subtract_one"
+									:addOne="add_one"
+									:toggleOffer="toggleOffer"
+									:changePriceListRate="change_price_list_rate"
+									:isNegative="isNegative"
+									:counter-grid="isCounterGridPresentation"
+									:customer="customer"
+									@update:expanded="handleExpandedUpdate"
+									@batch-serial-changed="handleBatchSerialChanged"
+									@reorder-items="handleItemReorder"
+									@add-item-from-drag="handleItemDrop"
+									@show-drop-feedback="
+										(isDragging) => showDropFeedback(isDragging, itemsTableRef)
+									"
+									@item-dropped="showDropFeedback(false, itemsTableRef)"
+									@view-packed="openPackedItems"
+									@edit-item="openItemQuickEditForItem"
+								/>
 
-							<PackedItemsDialog
-								v-model="show_packed_dialog"
-								:items="packed_dialog_items"
-								:displayCurrency="displayCurrency"
-								:formatFloat="formatFloat"
-								:formatCurrency="formatCurrency"
-								:currencySymbol="currencySymbol"
-							/>
-						</div>
-					</v-card>
-				</div>
+								<PackedItemsDialog
+									v-model="show_packed_dialog"
+									:items="packed_dialog_items"
+									:displayCurrency="displayCurrency"
+									:formatFloat="formatFloat"
+									:formatCurrency="formatCurrency"
+									:currencySymbol="currencySymbol"
+								/>
+							</div>
+						</v-card>
+					</template>
+				</InvoiceCardLayout>
 			</div>
 		</v-card>
 
@@ -257,6 +296,7 @@
 		<!-- Payment Section -->
 		<InvoiceSummary
 			ref="invoiceSummary"
+			:layout-user="invoiceLayoutUser"
 			:presentation="presentation"
 			:pos_profile="pos_profile"
 			:total_qty="total_qty"
@@ -266,12 +306,15 @@
 			:grossTotal="Total"
 			:subtotal="subtotal"
 			:displayCurrency="displayCurrency"
+			:currency-precision="currency_precision"
 			:formatFloat="formatFloat"
 			:formatCurrency="formatCurrency"
 			:currencySymbol="currencySymbol"
 			:discount_percentage_offer_name="discount_percentage_offer_name"
 			:isNumber="isNumber"
 			:return_discount_meta="return_discount_meta"
+			:exchange-session="exchangeSession"
+			:exchange-continuing="exchangeContinuing"
 			@update:additional_discount="(val) => (additional_discount = val)"
 			@update:additional_discount_percentage="(val) => (additional_discount_percentage = val)"
 			@update_discount_umount="update_discount_umount"
@@ -287,12 +330,15 @@
 			@open-offers="handleOpenCounterAuxiliary('offers')"
 			@open-coupons="handleOpenCounterAuxiliary('coupons')"
 			@resume-parked-order="resume_parked_order"
+			@continue-exchange="continueExchangeToSale"
+			@cancel-exchange="cancelExchange"
 		/>
 	</div>
 </template>
 
 <script>
 import format from "../../format";
+import InvoiceCardLayout from "./invoice/InvoiceCardLayout.vue";
 import InvoiceCustomerSection from "./invoice/InvoiceCustomerSection.vue";
 import DeliveryCharges from "./invoice/DeliveryCharges.vue";
 import PostingDateRow from "./invoice/PostingDateRow.vue";
@@ -318,15 +364,20 @@ import { useToastStore } from "../../stores/toastStore.js";
 import { useUIStore } from "../../stores/uiStore.js";
 import { storeToRefs } from "pinia";
 import stockCoordinator from "../../utils/stockCoordinator";
-import { getCurrentInstance, ref } from "vue";
+import { parseBooleanSetting } from "../../utils/stock";
+import { getCurrentInstance, nextTick, ref } from "vue";
 import { save_and_clear_invoice as saveAndClearInvoiceAction } from "./invoice_utils/actions";
+import { prepareCartPriceListChange, warnMissingPriceListRates } from "./invoice_utils/item_updates";
 import { fetchDraftInvoices } from "../../utils/draftInvoices";
 import { getQuickCashTenderSuggestions } from "../../utils/cashTender";
+import invoiceService from "../../services/invoiceService";
 
 // Composables
 import { useOnlineStatus } from "../../composables/core/useOnlineStatus";
 import { useInvoiceCurrency } from "../../composables/pos/invoice/useInvoiceCurrency";
 import { useInvoiceItems } from "../../composables/pos/invoice/useInvoiceItems";
+import { startCartRecovery } from "../../composables/pos/invoice/useCartRecovery";
+import SavedCartRecovery from "./invoice/SavedCartRecovery.vue";
 import { useInvoiceOffers } from "../../composables/pos/invoice/useInvoiceOffers";
 import { useInvoiceUI } from "../../composables/pos/invoice/useInvoiceUI";
 import { useInvoicePrinting } from "../../composables/pos/invoice/useInvoicePrinting";
@@ -372,6 +423,7 @@ export default {
 			invoiceType,
 			flowToLoad,
 			flowContext,
+			exchangeSession,
 		} = storeToRefs(invoiceStore);
 		const itemsTableRef = ref(null);
 		const currencyState = useInvoiceCurrency({}, {});
@@ -414,6 +466,7 @@ export default {
 			invoiceType,
 			flowToLoad,
 			flowContext,
+			exchangeSession,
 			itemsTableRef,
 			...currencyState,
 			...itemActions,
@@ -425,6 +478,11 @@ export default {
 	},
 	data() {
 		return {
+			cartRecoveryError: "",
+			cartRecoveryMessage: "",
+			cartRecoveryCandidates: [],
+			cartRecoveryReviewWarning: "",
+			cartRecoveryBusy: false,
 			is_sharing: false,
 			pos_profile: "",
 			pos_opening_shift: "",
@@ -432,7 +490,9 @@ export default {
 			return_doc: "",
 			customer: "",
 			customer_info: "",
-			customer_balance: 0,
+			manualPriceList: "",
+			priceListSwitching: false,
+			customer_balance: null,
 			customer_balance_currency: undefined,
 			customer_balance_loading: false,
 			total_tax: 0,
@@ -467,10 +527,15 @@ export default {
 			price_list_rate_dialog_resolver: null,
 			item_quick_edit_open: false,
 			item_quick_edit_item_code: "",
+			exchangeContinuing: false,
+			exchangeRecoveryKey: "",
+			exchangeDraftPersistTimer: null,
 		};
 	},
 
 	components: {
+		InvoiceCardLayout,
+		SavedCartRecovery,
 		InvoiceCustomerSection,
 		DeliveryCharges,
 		PostingDateRow,
@@ -485,8 +550,27 @@ export default {
 		ItemQuickEditDialog,
 	},
 	computed: {
+		invoiceLayoutUser() {
+			return this.currentCashier?.user || window.frappe?.session?.user || "";
+		},
+		enabledInvoiceCards() {
+			return [
+				"customer",
+				...(this.pos_profile?.posa_use_delivery_charges ? ["delivery"] : []),
+				...(this.pos_profile?.posa_allow_change_posting_date ||
+				this.showPriceListDropdown ||
+				this.pos_profile?.posa_show_customer_balance
+					? ["posting"]
+					: []),
+				...(this.pos_profile?.posa_allow_multi_currency ? ["currency"] : []),
+				"items",
+			];
+		},
 		isCounterGridPresentation() {
 			return this.presentation === "counter-grid";
+		},
+		isRetailPresentation() {
+			return this.presentation === "retail";
 		},
 		items: {
 			get() {
@@ -514,6 +598,26 @@ export default {
 		},
 		paymentVisible() {
 			return this.activeView === "payment" || this.uiStore.paymentDialogOpen;
+		},
+		showPriceListDropdown() {
+			return parseBooleanSetting(this.pos_profile?.posa_enable_price_list_dropdown);
+		},
+		canSelectPriceList() {
+			return (
+				this.showPriceListDropdown &&
+				this.isOnline &&
+				!this.itemsStore.isLoading &&
+				this.invoiceType === "Invoice" &&
+				!this.isReturnInvoice &&
+				!this.exchangeSession &&
+				!this.paymentVisible &&
+				!this._suppressClosePayments &&
+				!this.invoice_doc?.name &&
+				!this.cartRecoveryBusy &&
+				(!this.customer || this.customer_info?.name === this.customer) &&
+				!this.customer_info?.customer_price_list &&
+				!this.customer_info?.customer_group_price_list
+			);
 		},
 		discount_amount: {
 			get() {
@@ -585,6 +689,8 @@ export default {
 	},
 
 	methods: {
+		recoverSavedCart(key) { return this._cartRecovery?.recoverSavedCart(key); },
+		refreshSavedCarts() { return this._cartRecovery?.refreshCandidates(); },
 		formatDateForDisplay(date) {
 			if (!date) return "";
 			const parts = date.split("-");
@@ -615,6 +721,13 @@ export default {
 
 		clearCounterGridEntry() {
 			return this.$refs.itemsTableRef?.clearCounterGridEntry?.();
+		},
+
+		async focusMissingPriceListItem(item) {
+			this.itemSearch = "";
+			await nextTick();
+			const index = this.items.indexOf(item);
+			if (index >= 0) await this.$refs.itemsTableRef?.focusMissingRateRow?.(index);
 		},
 
 		focusCartItemQty(payload = {}) {
@@ -961,6 +1074,65 @@ export default {
 			this.invoiceStore.setPostingDate(date);
 			this.$forceUpdate();
 		},
+		async selectPriceList(priceList) {
+			if (
+				this.priceListSwitching ||
+				!this.canSelectPriceList ||
+				priceList === this.selected_price_list ||
+				!this.price_lists.includes(priceList)
+			) {
+				return;
+			}
+			this.priceListSwitching = true;
+			try {
+				const customer = this.customer;
+				const profile = this.pos_profile;
+				const stillCurrent = () =>
+					this.customer === customer &&
+					this.pos_profile === profile &&
+					this.invoiceType === "Invoice" &&
+					!this.exchangeSession &&
+					!this.paymentVisible &&
+					!this._suppressClosePayments &&
+					!this.cartRecoveryBusy &&
+					!this.customer_info?.customer_price_list &&
+					!this.customer_info?.customer_group_price_list &&
+					!this.invoice_doc?.name;
+				const { message: currency } = await frappe.call({
+					method: "posawesome.posawesome.api.invoices.get_price_list_currency",
+					args: { price_list: priceList },
+				});
+				if (!currency) throw new Error("Selling price list currency is missing");
+				if (!stillCurrent()) return;
+				const cartChange = await prepareCartPriceListChange(this, priceList, currency);
+				const canApply = () => stillCurrent() && cartChange.isCurrent();
+				if (!canApply()) throw new Error("Cart changed while loading prices");
+				let catalogApplied = false;
+				await this.itemsStore.updatePriceList(priceList, {
+					reloadCatalog: true,
+					shouldApply: () => (catalogApplied = canApply()),
+				});
+				if (!catalogApplied && !canApply()) throw new Error("Cart changed while loading prices");
+				this.price_list_currency = currency;
+				this.manualPriceList = priceList;
+				this.selected_price_list = priceList;
+				cartChange.apply();
+				if (cartChange.missingItems.length) {
+					warnMissingPriceListRates(this, cartChange.missingItems);
+				}
+				await nextTick();
+				this.schedulePricingRuleApplication(true);
+			} catch (error) {
+				console.error("Failed to switch selling price list", error);
+				this.toastStore.show({
+					title: __("Unable to change Price List"),
+					text: error instanceof Error ? error.message : undefined,
+					color: "error",
+				});
+			} finally {
+				this.priceListSwitching = false;
+			}
+		},
 
 		update_exchange_rate() {
 			this.sync_exchange_rate();
@@ -1027,6 +1199,10 @@ export default {
 		},
 
 		handleRegisterPosProfile(data) {
+			if (this.pos_profile?.name !== data.pos_profile.name) {
+				this.manualPriceList = "";
+				this.selected_price_list = data.pos_profile.selling_price_list;
+			}
 			this.pos_profile = data.pos_profile;
 			this.company = data.company || null;
 			this.customer = data.pos_profile.customer;
@@ -1039,6 +1215,131 @@ export default {
 			this.update_price_list();
 			this.fetch_available_currencies();
 			this.refresh_parked_orders();
+			void this.restorePendingExchange();
+		},
+		async restorePendingExchange() {
+			const profileName = this.pos_profile?.name;
+			const openingShiftName = this.pos_opening_shift?.name;
+			if (!profileName || !openingShiftName) return;
+
+			const recoveryKey = [frappe?.session?.user || "", profileName, openingShiftName].join("::");
+			if (this.exchangeRecoveryKey === recoveryKey) return;
+			this.exchangeRecoveryKey = recoveryKey;
+
+			const restored = this.invoiceStore.restoreExchange?.({
+				user: frappe?.session?.user,
+				posProfile: profileName,
+				company: this.pos_profile?.company,
+				openingShift: openingShiftName,
+			});
+			if (!restored) return;
+
+			if (this.isOnline && restored.clientRequestId) {
+				try {
+					const completed = await invoiceService.getExchangeByRequestId(
+						restored.clientRequestId,
+						this.pos_profile,
+					);
+					if (completed) {
+						this.invoiceStore.clearExchange();
+						if (
+							completed.exchange_status !== "Cancelled" &&
+							completed.replacement_invoice
+						) {
+							this.uiStore.setLastInvoice?.(
+								completed.replacement_invoice,
+								completed,
+							);
+						}
+						this.toastStore.show({
+							title:
+								completed.exchange_status === "Cancelled"
+									? __("Recovered exchange was already cancelled")
+									: __("Item exchange was already completed"),
+							text: completed.replacement_invoice
+								? __("Replacement invoice: {0}", [completed.replacement_invoice])
+								: undefined,
+							color: completed.exchange_status === "Cancelled" ? "warning" : "success",
+						});
+						return;
+					}
+				} catch (error) {
+					console.warn("Unable to check recovered item exchange status:", error);
+				}
+			}
+
+			if (this.items.length) {
+				this.invoiceStore.clearExchange();
+				this.toastStore.show({
+					title: __("Saved exchange was not restored"),
+					text: __("The active sale was kept to prevent carts from being mixed."),
+					color: "warning",
+				});
+				return;
+			}
+
+			const draft = restored.stage === "return" ? restored.returnDraft : restored.saleDraft;
+			if (draft) {
+				await this.load_invoice(JSON.parse(JSON.stringify(draft)), {
+					preserveExchange: true,
+				});
+			} else if (restored.stage === "sale" && restored.returnDoc) {
+				await this.load_invoice(
+					{
+						doctype: "Sales Invoice",
+						company: this.pos_profile.company,
+						pos_profile: profileName,
+						customer: restored.returnDoc.customer,
+						currency: restored.returnDoc.currency || this.pos_profile.currency,
+						items: [],
+						packed_items: [],
+					},
+					{ preserveExchange: true },
+				);
+			}
+
+			if (restored.stage === "return") {
+				this.invoiceType = "Return";
+				this.invoiceTypes = ["Return"];
+			} else {
+				this.invoiceType = "Invoice";
+				this.invoiceTypes = ["Invoice"];
+			}
+
+			this.toastStore.show({
+				title: __("Item exchange restored"),
+				text:
+					restored.stage === "return"
+						? __("Review the return items and continue to the replacement sale.")
+						: __("Continue adding replacement items, then collect only the difference."),
+				color: "info",
+			});
+		},
+		scheduleExchangeDraftPersistence() {
+			if (this.exchangeDraftPersistTimer) {
+				clearTimeout(this.exchangeDraftPersistTimer);
+			}
+			this.exchangeDraftPersistTimer = setTimeout(() => {
+				this.exchangeDraftPersistTimer = null;
+				if (!this.exchangeSession) return;
+				const baseDoc = this.invoice_doc || {};
+				const draft = {
+					...JSON.parse(JSON.stringify(baseDoc)),
+					doctype: baseDoc.doctype || "Sales Invoice",
+					company: baseDoc.company || this.pos_profile?.company,
+					pos_profile: baseDoc.pos_profile || this.pos_profile?.name,
+					customer: baseDoc.customer || this.customer,
+					currency: baseDoc.currency || this.selected_currency || this.pos_profile?.currency,
+					items: JSON.parse(JSON.stringify(this.items || [])),
+					packed_items: JSON.parse(JSON.stringify(this.packed_items || [])),
+				};
+				if (this.exchangeSession.stage === "return") {
+					draft.is_return = 1;
+					this.invoiceStore.setExchangeReturnDraft?.(draft);
+				} else {
+					this.invoiceStore.setExchangeSaleDraft?.(draft);
+				}
+			}, 150);
 		},
 		async refresh_parked_orders() {
 			if (!this.pos_profile || !this.pos_opening_shift?.name) {
@@ -1057,7 +1358,7 @@ export default {
 			}
 		},
 		handleClearInvoice(options = {}) {
-			this.clear_invoice();
+			this.clear_invoice(options);
 			if (options.resetCurrency && typeof this.reset_currency_to_default === "function") {
 				this.reset_currency_to_default().catch((error) => {
 					console.error("Unable to reset invoice currency:", error);
@@ -1135,6 +1436,20 @@ export default {
 		},
 		handleLoadReturnInvoice(data) {
 			this.load_invoice(data.invoice_doc);
+			if (data.exchange_mode) {
+				this.invoiceStore.startExchange({
+					originalInvoice: data.return_doc,
+					returnDraft: data.invoice_doc,
+					clientRequestId:
+						typeof crypto !== "undefined" && crypto.randomUUID
+							? crypto.randomUUID()
+							: `exchange-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+					posProfile: this.pos_profile?.name,
+					company: this.pos_profile?.company,
+					openingShift: this.pos_opening_shift?.name,
+					user: frappe?.session?.user,
+				});
+			}
 			this.invoiceType = "Return";
 			this.invoiceTypes = ["Return"];
 			this.invoice_doc.is_return = 1;
@@ -1215,6 +1530,56 @@ export default {
 				this.additional_discount_percentage = 0;
 			}
 		},
+		async continueExchangeToSale() {
+			if (!this.exchangeSession || this.exchangeSession.stage !== "return") return;
+			if (!this.isOnline) {
+				this.toastStore.show({
+					title: __("Item exchanges require an online connection."),
+					color: "error",
+				});
+				return;
+			}
+			if (!this.items.length) {
+				this.toastStore.show({ title: __("Select at least one item to return."), color: "error" });
+				return;
+			}
+
+			this.exchangeContinuing = true;
+			try {
+				if (this.ensure_auto_batch_selection) await this.ensure_auto_batch_selection();
+				if (this.validate && !(await this.validate())) return;
+
+				const customer = this.customer || this.invoice_doc?.customer;
+				const returnDoc = this.get_invoice_doc();
+				returnDoc.is_return = 1;
+				returnDoc.is_pos = 0;
+				returnDoc.payments = (returnDoc.payments || []).map((payment) => ({
+					...payment,
+					amount: 0,
+					base_amount: 0,
+				}));
+				this.invoiceStore.setExchangeReturn(returnDoc);
+
+				this.clear_invoice({ preserveExchange: true });
+				this.customer = customer;
+				this.customersStore.setSelectedCustomer?.(customer);
+				this.invoiceType = "Invoice";
+				this.invoiceTypes = ["Invoice"];
+				this.toastStore.show({
+					title: __("Return credit captured. Add the replacement items."),
+					color: "success",
+				});
+				this.uiStore.triggerItemSearchFocus?.();
+			} finally {
+				this.exchangeContinuing = false;
+			}
+		},
+		cancelExchange() {
+			this.invoiceStore.clearExchange();
+			this.clear_invoice();
+			this.invoiceTypes = ["Invoice", "Order", "Quotation"];
+			this.toastStore.show({ title: __("Exchange cancelled."), color: "info" });
+		},
 		handleSetNewLine(data) {
 			this.new_line = data;
 		},
@@ -1275,18 +1640,26 @@ export default {
 
 	mounted() {
 		this.setUpdateItemDetail(this.update_item_detail);
-		this.loadColumnPreferences();
+		this.$watch(
+			() => [
+				this.uiStore.posProfile?.name,
+				this.uiStore.posProfile?.posa_default_card_view,
+			],
+			this.loadColumnPreferences,
+			{ immediate: true },
+		);
 		this.loadInvoiceHeight();
+		this._cartRecovery = startCartRecovery(this);
 
 		this.$watch(
-			() => this.uiStore.posProfile,
-			(profile) => {
-				if (profile && profile.name) {
+			() => [this.uiStore.posProfile, this.uiStore.posOpeningShift],
+			([profile, openingShift]) => {
+				if (profile?.name) {
 					this.handleRegisterPosProfile({
 						pos_profile: profile,
 						stock_settings: this.uiStore.stockSettings,
 						company: this.uiStore.companyDoc,
-						pos_opening_shift: this.uiStore.posOpeningShift,
+						pos_opening_shift: openingShift,
 					});
 				}
 			},
@@ -1354,6 +1727,11 @@ export default {
 			{ immediate: true },
 		);
 
+		this.$watch(
+			() => this.invoiceStore.metadata.changeVersion,
+			() => this.scheduleExchangeDraftPersistence(),
+		);
+
 		this._busHandlers = {
 			add_item: this.add_item,
 			clear_invoice: this.handleClearInvoice,
@@ -1410,6 +1788,10 @@ export default {
 			clearTimeout(this._suppressClosePaymentsTimer);
 			this._suppressClosePaymentsTimer = null;
 		}
+		if (this.exchangeDraftPersistTimer) {
+			clearTimeout(this.exchangeDraftPersistTimer);
+			this.exchangeDraftPersistTimer = null;
+		}
 	},
 	created() {
 		this.invoiceStore.clear();
@@ -1442,6 +1824,7 @@ export default {
 		registerInvoiceShortcutListener(document, this._shortcutHandlers.handleInvoiceShortcut);
 	},
 	unmounted() {
+		this._cartRecovery?.stop();
 		if (!this._shortcutHandlers) {
 			return;
 		}
@@ -1517,13 +1900,7 @@ export default {
 
 .invoice-shell--counter-grid .invoice-sections {
 	gap: 8px;
-	overflow: hidden;
-}
-
-.invoice-shell--counter-grid .invoice-top-grid,
-.invoice-shell--counter-grid .invoice-meta-grid {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 8px;
+	overflow: auto;
 }
 
 .invoice-shell--counter-grid .invoice-section-card {
@@ -1533,7 +1910,36 @@ export default {
 	box-shadow: 0 1px 3px rgba(9, 37, 61, 0.14);
 }
 
-.invoice-shell--counter-grid .invoice-section-heading {
+.invoice-shell--counter-grid .invoice-section-card:not(.invoice-items-card) :deep(.v-row) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+	gap: 8px;
+	margin-inline: 0;
+}
+.invoice-section-card:not(.invoice-items-card) :deep(.v-row > [class*="v-col"]) {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	padding-inline: 0;
+}
+.invoice-section-card:not(.invoice-items-card) :deep(.v-input),
+.invoice-section-card:not(.invoice-items-card) :deep(.v-field),
+.invoice-section-card:not(.invoice-items-card) :deep(.v-field__input) {
+	min-width: 0;
+	max-width: 100%;
+}
+.invoice-section-card:not(.invoice-items-card) :deep(.v-select__selection),
+.invoice-section-card:not(.invoice-items-card) :deep(.v-autocomplete__selection) {
+	min-width: 0;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.invoice-section-card:not(.invoice-items-card) :deep(.v-field__append-inner) {
+	flex-shrink: 0;
+}
+
+.invoice-section-heading {
 	display: block;
 	padding: 9px 14px;
 	border-bottom: 1px solid var(--counter-rugged-cyan);
@@ -1547,9 +1953,12 @@ export default {
 	text-transform: uppercase;
 }
 
-.invoice-shell--counter-grid .invoice-top-grid .invoice-section-heading,
-.invoice-shell--counter-grid .invoice-meta-grid .invoice-section-heading {
+.invoice-shell--counter-grid :deep([data-invoice-card]:not([data-invoice-card="items"]) .invoice-section-heading) {
 	display: none;
+}
+
+.invoice-shell--counter-grid :deep(.invoice-card-layout:not(.invoice-card-layout--editing) .invoice-card-layout__card--first:not(.invoice-card-layout__card--items) > .invoice-section-card) {
+	padding-inline-end: 40px;
 }
 
 .invoice-shell--counter-grid .invoice-items-card {
@@ -1697,20 +2106,6 @@ export default {
 	align-items: stretch;
 }
 
-.invoice-top-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--dynamic-sm);
-	flex: 0 0 auto;
-}
-
-.invoice-meta-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--dynamic-sm);
-	flex: 0 0 auto;
-}
-
 .invoice-section-card {
 	background: var(--pos-card-bg) !important;
 	border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
@@ -1769,14 +2164,6 @@ export default {
 		padding: 2px 4px;
 	}
 
-	.invoice-meta-grid {
-		grid-template-columns: 1fr;
-	}
-
-	.invoice-top-grid {
-		grid-template-columns: 1fr;
-	}
-
 	.invoice-sections {
 		overflow: visible;
 	}
@@ -1815,14 +2202,6 @@ export default {
 
 	.dynamic-padding .v-col {
 		padding: 1px 2px;
-	}
-
-	.invoice-meta-grid {
-		grid-template-columns: 1fr;
-	}
-
-	.invoice-top-grid {
-		grid-template-columns: 1fr;
 	}
 
 	.items-table-wrapper {
@@ -1917,5 +2296,33 @@ export default {
 :deep(.column-switch .v-label) {
 	opacity: 0.9;
 	font-size: 0.95rem;
+}
+@media (min-width: 768px) {
+	.invoice-main-card {
+		overflow: hidden !important;
+	}
+	.dynamic-padding {
+		height: 100%;
+		overflow: hidden;
+	}
+	.invoice-sections {
+		overflow: auto;
+	}
+}
+
+.invoice-shell--counter-grid :deep(.invoice-customer-section) {
+	display: flex !important;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 !important;
+	padding: 6px 8px !important;
+}
+.invoice-shell--counter-grid :deep(.invoice-customer-section > [class*="v-col"]) {
+	flex: 3 1 200px;
+	width: auto;
+	padding: 0 !important;
+}
+.invoice-shell--counter-grid :deep(.invoice-customer-section > [class*="v-col"]:nth-child(2)) {
+	flex: 1 1 120px;
 }
 </style>

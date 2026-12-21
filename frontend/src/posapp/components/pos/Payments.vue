@@ -22,6 +22,24 @@
 			></v-progress-linear>
 			<div ref="paymentContainer" class="overflow-y-auto payment-scroll">
 				<div :class="['payment-sections', { 'payment-sections--dialog': dialogMode }]">
+					<v-alert
+						v-if="exchangeSession?.stage === 'sale'"
+						color="success"
+						variant="tonal"
+						density="compact"
+						icon="mdi-swap-horizontal-bold"
+						class="exchange-payment-banner"
+					>
+						<strong>{{ __("Exchange settlement") }}</strong>
+						<span>
+							{{ __("Replacement sale") }} {{ currencySymbol(invoice_doc.currency)
+							}}{{ formatCurrency(invoice_doc.rounded_total || invoice_doc.grand_total) }} •
+							{{ __("Return credit") }} {{ currencySymbol(invoice_doc.currency)
+							}}{{ formatCurrency(exchangeSession.returnTotal) }} •
+							{{ exchangeSettlementLabel }} {{ currencySymbol(invoice_doc.currency)
+							}}{{ formatCurrency(exchangeSettlementAmount) }}
+						</span>
+					</v-alert>
 					<section class="payment-section payment-section--summary">
 						<div class="payment-section__header">
 							<span class="payment-section__icon"
@@ -45,6 +63,10 @@
 							:formatCurrency="formatCurrency"
 							:gift-card-applied-amount="giftCardAppliedAmount"
 							:gift-card-code="giftCardRedemptions[0]?.gift_card_code || ''"
+							:exchange-active="exchangeSession?.stage === 'sale'"
+							:exchange-credit="Number(exchangeSession?.returnTotal || 0)"
+							:exchange-settlement-amount="exchangeSettlementAmount"
+							:exchange-settlement-label="exchangeSettlementLabel"
 							@show-paid-amount="showPaidAmount"
 							@show-diff-payment="showDiffPayment"
 							@show-paid-change="showPaidChange"
@@ -334,6 +356,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, getCurrentInstance, nextTick } from "vue";
+import { SAFE_REFRESH_PREPARE } from "../../services/safeRefresh";
 import { storeToRefs } from "pinia";
 
 // Stores
@@ -377,6 +400,7 @@ import { parseBooleanSetting } from "../../utils/stock";
 import { toCompanyCurrency } from "../../utils/erpnextCurrency";
 import { focusFirstKeyboardTarget } from "../../utils/keyboardNavigation";
 import { resolveCounterGridPaymentShortcut } from "../../utils/counterGridPaymentShortcuts";
+import { getExchangeSettlement } from "../../utils/exchangeSettlement";
 
 // Components
 import PaymentSummary from "./payments/PaymentSummary.vue";
@@ -485,6 +509,19 @@ const invoice_doc = computed({
 	get: () => invoiceStore.invoiceDoc || {},
 	set: (value) => invoiceStore.setInvoiceDoc(value),
 });
+const exchangeSession = computed(() => invoiceStore.exchangeSession);
+const exchangeSettlement = computed(() => {
+	const sale = flt(
+		invoice_doc.value?.rounded_total || invoice_doc.value?.grand_total || 0,
+		currency_precision.value,
+	);
+	return getExchangeSettlement(sale, exchangeSession.value?.returnTotal || 0, currency_precision.value);
+});
+const exchangeSettlementAmount = computed(() => exchangeSettlement.value.amount);
+const exchangeSettlementLabel = computed(() => {
+	if (exchangeSettlement.value.type === "even") return __("Even exchange");
+	return exchangeSettlement.value.type === "payment" ? __("Customer pays") : __("Customer credit");
+});
 
 const resolveBelowCostOverride = (result) => {
 	const resolver = belowCostOverrideResolver;
@@ -559,10 +596,17 @@ const isPaymentOpen = computed(() => activeView.value === "payment" || paymentDi
 const netInvoiceSettlementAmount = computed(() => {
 	if (!invoice_doc.value) return 0;
 
-	const invoiceTotal = flt(
+	const rawInvoiceTotal = flt(
 		invoice_doc.value.rounded_total || invoice_doc.value.grand_total,
 		currency_precision.value,
 	);
+	const invoiceTotal = invoice_doc.value.is_return
+		? rawInvoiceTotal
+		: Math.max(
+				rawInvoiceTotal -
+					Math.max(0, flt(invoice_doc.value.posa_exchange_credit || 0, currency_precision.value)),
+				0,
+			);
 	const coveredAmount = flt(
 		(invoice_doc.value?.loyalty_amount || loyalty_amount.value || 0) +
 			(redeemed_customer_credit.value || 0),
@@ -621,12 +665,6 @@ const request_payment_field = computed(() => {
 	);
 });
 
-const returnValidityEnabled = computed(() => {
-	return Boolean(
-		pos_profile.value?.posa_enable_return_validity || pos_settings.value?.posa_enable_return_validity,
-	);
-});
-
 const returnValidityMinDate = computed(() => {
 	const postingDate = invoice_doc.value?.posting_date || frappe.datetime?.nowdate?.();
 	if (!postingDate) {
@@ -663,6 +701,11 @@ const { loadPrintPage, printOfflineInvoice } = usePaymentPrinting({
 	invoiceType: invoiceType,
 	printFormat: print_format,
 });
+const printOfflineReceiptSafely = (doc) => {
+	void printOfflineInvoice(doc).catch((error) => {
+		toastStore.show({ title: __("Invoice saved; receipt printing failed"), detail: error?.message || String(error), color: "error" });
+	});
+};
 
 const paymentCalculations = usePaymentCalculations({
 	invoiceDoc: computed(() => invoiceStore.invoiceDoc),
@@ -684,6 +727,10 @@ const netCompanySettlementAmount = computed(() => {
 			toCompanyCurrency(paymentCurrencyContext(doc), doc.rounded_total || doc.grand_total),
 		currency_precision.value,
 	);
+	const exchangeCreditCompany = toCompanyCurrency(
+		paymentCurrencyContext(doc),
+		Math.max(0, Number(doc.posa_exchange_credit || 0)),
+	);
 	const giftCardInvoiceAmount = (
 		Array.isArray(giftCardRedemptions.value) ? giftCardRedemptions.value : []
 	).reduce((sum, row) => sum + Number(row?.amount || 0), 0);
@@ -691,7 +738,7 @@ const netCompanySettlementAmount = computed(() => {
 		Number(doc.loyalty_amount || loyalty_amount.value || 0) +
 		Number(redeemed_customer_credit.value || 0) +
 		toCompanyCurrency(paymentCurrencyContext(doc), giftCardInvoiceAmount);
-	const net = flt(companyTotal - coveredCompanyAmount, currency_precision.value);
+	const net = flt(companyTotal - exchangeCreditCompany - coveredCompanyAmount, currency_precision.value);
 	return doc.is_return ? Math.min(net, 0) : Math.max(net, 0);
 });
 
@@ -785,7 +832,7 @@ const {
 							waitForInvoiceProcessing: Boolean(printOptions.waitForInvoiceProcessing),
 						});
 					} else if (isOffline()) {
-						printOfflineInvoice(doc);
+						printOfflineReceiptSafely(doc);
 					} else {
 						loadPrintPage({
 							doc,
@@ -835,6 +882,7 @@ const {
 	update_credit_due_date,
 	applyDuePreset,
 	applyCustomDays,
+	returnValidityEnabled,
 	initializeReturnValidity,
 	updateReturnValidUpto,
 	formatDateDisplay,
@@ -878,6 +926,7 @@ const { ensureReturnPaymentsAreNegative, restoreReturnPayments, validateSubmissi
 		},
 		currencyPrecision: currency_precision,
 		requestBelowCostOverride,
+		exchangeSession,
 	});
 
 const isGiftCardPayment = (payment) => {
@@ -1876,7 +1925,7 @@ const submitInvoiceWrapper = async (print, callbackOverrides = {}, options = {})
 							waitForInvoiceProcessing: Boolean(printOptions.waitForInvoiceProcessing),
 						});
 					} else if (isOffline()) {
-						printOfflineInvoice(doc);
+						printOfflineReceiptSafely(doc);
 					} else {
 						loadPrintPage({
 							doc,
@@ -2310,7 +2359,14 @@ watch(selectedCustomer, (newCustomer, oldCustomer) => {
 });
 
 // Lifecycle
+const guardRefreshDuringPayment = (event) => {
+	if (submissionInFlight.value || loading.value) {
+		event.preventDefault();
+		event.detail.reasons.push("A payment is being processed. Wait for it to finish before refreshing.");
+	}
+};
 onMounted(() => {
+	window.addEventListener(SAFE_REFRESH_PREPARE, guardRefreshDuringPayment);
 	_shortcutHandlers.value.handlePaymentShortcut = handlePaymentShortcut.bind(this);
 	document.addEventListener("keydown", _shortcutHandlers.value.handlePaymentShortcut);
 
@@ -2381,6 +2437,7 @@ onMounted(() => {
 		eventBus.on("submit_payment_shortcut", handleSubmitPaymentShortcut);
 		eventBus.on("clear_invoice", () => {
 			invoiceStore.clear();
+			invoiceStore.clearExchange();
 			invoiceStore.resetPostingDate();
 			is_return.value = false;
 			is_credit_return.value = false;
@@ -2395,6 +2452,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+	window.removeEventListener(SAFE_REFRESH_PREPARE, guardRefreshDuringPayment);
 	resolveBelowCostOverride({ approved: false });
 	eventBus.off("send_invoice_doc_payment");
 	eventBus.off("register_pos_profile");
@@ -2499,8 +2557,8 @@ defineExpose({
 }
 
 .payment-sections--dialog .payment-section {
-	padding: 10px;
-	gap: 10px;
+	padding: 12px;
+	gap: 12px;
 }
 
 .payment-sections--dialog .payment-section--summary {
@@ -2524,14 +2582,8 @@ defineExpose({
 }
 
 .payment-section--summary {
-	border-inline-start: 5px solid var(--pos-primary);
-	background:
-		linear-gradient(
-			90deg,
-			color-mix(in srgb, var(--pos-primary-container) 52%, transparent),
-			transparent 42%
-		),
-		var(--pos-surface-raised);
+	border-inline-start: 4px solid var(--pos-primary);
+	background: var(--pos-surface-raised);
 }
 
 .payment-section__header {
@@ -2565,7 +2617,7 @@ defineExpose({
 .payment-section__title {
 	margin: 0;
 	font-size: 1rem;
-	font-weight: 650;
+	font-weight: 600;
 	line-height: 1.2;
 	color: var(--pos-text-primary);
 }
@@ -2594,7 +2646,7 @@ defineExpose({
 	bottom: 0;
 	z-index: 8;
 	padding: 10px 2px 2px;
-	background: linear-gradient(180deg, transparent, var(--pos-surface) 32%);
+	background: var(--pos-surface-raised);
 }
 
 .payment-footer--dialog {
@@ -2616,8 +2668,8 @@ defineExpose({
 }
 
 :deep(.payment-shell--dialog .payment-method-card) {
-	padding: 10px;
-	gap: 10px;
+	padding: 12px;
+	gap: 12px;
 }
 
 :deep(.payment-shell--dialog .payment-summary-grid),

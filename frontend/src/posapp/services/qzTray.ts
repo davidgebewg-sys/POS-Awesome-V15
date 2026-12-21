@@ -8,6 +8,8 @@ export type QzCertStatus = "unknown" | "trusted" | "untrusted";
 
 export interface QzPrintHtmlOptions {
 	printerName?: string;
+	profile?: Record<string, any> | null;
+	localOnly?: boolean;
 	widthMm?: number;
 	orientation?: "portrait" | "landscape";
 }
@@ -20,11 +22,24 @@ export interface QzPrintDocumentOptions extends QzPrintHtmlOptions {
 	noLetterhead?: string | number | null;
 }
 
-const PRINTER_STORAGE_KEY = "posa_qz_printer_name";
+import { PRINTER_STORAGE_KEY } from "../utils/printerPreference";
 const CERT_READY_STORAGE_KEY = "posa_qz_cert_ready";
 const MANUAL_DISCONNECT_STORAGE_KEY = "posa_qz_manual_disconnect";
 const DEFAULT_PRINT_FORMAT = "Standard";
 const PROFILE_PRINTER_FIELD = "posa_qz_printer_name";
+export const QZ_PRINT_CONNECT_TIMEOUT_MS = 1200;
+
+interface QzConnectOptions {
+	userInitiated?: boolean;
+	timeoutMs?: number;
+}
+
+export class QzPrinterUnavailableError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = "QzPrinterUnavailableError";
+	}
+}
 
 export const qzConnected = ref(false);
 export const qzConnecting = ref(false);
@@ -40,6 +55,31 @@ let certificateProvided = false;
 let connectPromise: Promise<boolean> | null = null;
 let certificateChecked = false;
 
+async function waitForConnection(
+	promise: Promise<boolean>,
+	timeoutMs?: number,
+) {
+	if (!timeoutMs || timeoutMs <= 0) {
+		return promise;
+	}
+
+	return new Promise<boolean>((resolve) => {
+		let settled = false;
+		const timer = globalThis.setTimeout(() => {
+			if (settled) return;
+			settled = true;
+			resolve(false);
+		}, timeoutMs);
+
+		promise.then((connected) => {
+			if (settled) return;
+			settled = true;
+			globalThis.clearTimeout(timer);
+			resolve(connected);
+		});
+	});
+}
+
 function translate(text: string) {
 	const translator = (globalThis as any).__ || (globalThis as any).frappe?._;
 	return typeof translator === "function" ? translator(text) : text;
@@ -52,7 +92,10 @@ function extractMessage<T>(value: any): T {
 	return value as T;
 }
 
-async function callServer<T>(method: string, args: Record<string, unknown> = {}): Promise<T> {
+async function callServer<T>(
+	method: string,
+	args: Record<string, unknown> = {},
+): Promise<T> {
 	const response = await frappe.call({
 		method,
 		args,
@@ -116,27 +159,55 @@ function setReconnectPaused(value: boolean) {
 	saveReconnectPaused(value);
 }
 
-function getProfileDefaultPrinterName() {
+function activePrintProfile(): Record<string, any> | undefined {
 	try {
-		const uiStore = useUIStore();
-		const profile =
-			uiStore?.posProfile && typeof uiStore.posProfile === "object" && "value" in uiStore.posProfile
-				? uiStore.posProfile.value
-				: uiStore?.posProfile;
-
-		if (!profile || typeof profile !== "object") {
-			return "";
-		}
-
-		const value = profile[PROFILE_PRINTER_FIELD];
-		if (typeof value === "string" && value.trim()) {
-			return value.trim();
-		}
+		const profile = useUIStore()?.posProfile;
+		return profile && typeof profile === "object" && "value" in profile
+			? profile.value
+			: profile ?? undefined;
 	} catch {
-		// ignore store access issues outside app context
+		return undefined;
 	}
+}
+function getProfileDefaultPrinterName() {
+	const name = activePrintProfile()?.[PROFILE_PRINTER_FIELD];
+	return typeof name === "string" ? name.trim() : "";
+}
 
-	return "";
+async function terminalPrinter(profile = activePrintProfile()) {
+	if (
+		typeof frappe === "undefined" ||
+		!frappe.boot?.posa_terminal_printing ||
+		navigator.onLine === false ||
+		!profile?.name ||
+		!profile.company
+	)
+		return "";
+	const { name, company } = profile;
+	try {
+		const result = await frappe.call({
+			method: "posawesome.posawesome.api.settings.get_terminal_printer",
+			type: "POST",
+			args: { pos_profile: name, company },
+			silent: true,
+			timeout: 3000,
+		});
+		const active = activePrintProfile();
+		if (
+			!result ||
+			result.exc ||
+			(active?.name &&
+				(active.name !== name || active.company !== company))
+		)
+			throw new Error();
+		return typeof result.message === "string" ? result.message.trim() : "";
+	} catch {
+		throw new QzPrinterUnavailableError(
+			translate(
+				"Unable to verify the terminal printer. Check the connection and selling setup.",
+			),
+		);
+	}
 }
 
 function setResolvedQzPrinter(name: string) {
@@ -161,7 +232,10 @@ function resolvePreferredPrinter(printers: string[]) {
 	return printers[0] || "";
 }
 
-export function resolveProfilePrinterName(profilePrinterName: string | undefined, printers: string[]): string {
+export function resolveProfilePrinterName(
+	profilePrinterName: string | undefined,
+	printers: string[],
+): string {
 	if (profilePrinterName && printers.includes(profilePrinterName)) {
 		return profilePrinterName;
 	}
@@ -250,7 +324,9 @@ export function setSelectedQzPrinter(name: string) {
 	savePrinterName(name);
 }
 
-export async function connectQzTray(options: { userInitiated?: boolean } = {}): Promise<boolean> {
+export async function connectQzTray(
+	options: QzConnectOptions = {},
+): Promise<boolean> {
 	if (options.userInitiated) {
 		setReconnectPaused(false);
 	}
@@ -267,20 +343,19 @@ export async function connectQzTray(options: { userInitiated?: boolean } = {}): 
 	}
 
 	if (connectPromise) {
-		return connectPromise;
+		return waitForConnection(connectPromise, options.timeoutMs);
 	}
 
-	connectPromise = (async () => {
-		setupSecurity();
+	const currentConnectPromise = (async () => {
 		qzConnecting.value = true;
 
-		qz.websocket.setClosedCallbacks(() => {
-			qzConnected.value = false;
-			qzConnecting.value = false;
-			qzCertStatus.value = "unknown";
-		});
-
 		try {
+			setupSecurity();
+			qz.websocket.setClosedCallbacks(() => {
+				qzConnected.value = false;
+				qzConnecting.value = false;
+				qzCertStatus.value = "unknown";
+			});
 			await qz.websocket.connect();
 			qzConnected.value = true;
 			qz.printers.find().catch(() => undefined);
@@ -293,12 +368,15 @@ export async function connectQzTray(options: { userInitiated?: boolean } = {}): 
 			qzConnecting.value = false;
 		}
 	})();
+	connectPromise = currentConnectPromise;
+	const clearConnectPromise = () => {
+		if (connectPromise === currentConnectPromise) {
+			connectPromise = null;
+		}
+	};
+	void currentConnectPromise.then(clearConnectPromise, clearConnectPromise);
 
-	try {
-		return await connectPromise;
-	} finally {
-		connectPromise = null;
-	}
+	return waitForConnection(currentConnectPromise, options.timeoutMs);
 }
 
 export async function disconnectQzTray(options: { manual?: boolean } = {}) {
@@ -365,7 +443,9 @@ export async function checkQzCertificateOnce() {
 	}
 
 	try {
-		const certificate = await callServer<string>("posawesome.posawesome.api.qz.get_certificate");
+		const certificate = await callServer<string>(
+			"posawesome.posawesome.api.qz.get_certificate",
+		);
 		if (certificate) {
 			cachedCertificate = certificate;
 			qzCertReady.value = true;
@@ -407,12 +487,19 @@ export function getQzCertificateFilename(company?: string | null) {
 	return clean ? `${clean}.crt` : "certificate.crt";
 }
 
-export async function printHtmlViaQz(html: string, options: QzPrintHtmlOptions = {}) {
+export async function printHtmlViaQz(
+	html: string,
+	options: QzPrintHtmlOptions = {},
+) {
 	if (!html) {
 		throw new Error(translate("Nothing to print."));
 	}
 
-	const printer = await ensureQzPrinterReady(options.printerName);
+	const printer = await prepareQzPrinter(
+		options.printerName,
+		options.profile,
+		options.localOnly,
+	);
 
 	const config = qz.configs.create(printer, {
 		size: {
@@ -438,8 +525,12 @@ export async function printHtmlViaQz(html: string, options: QzPrintHtmlOptions =
 	await qz.print(config, data);
 }
 
-export async function sendRawToQz(data: string, printerName?: string) {
-	const printer = await ensureQzPrinterReady(printerName);
+export async function sendRawToQz(
+	data: string,
+	printerName?: string,
+	profile?: Record<string, any> | null,
+) {
+	const printer = await prepareQzPrinter(printerName, profile);
 
 	const config = qz.configs.create(printer);
 	const printData = [
@@ -454,19 +545,33 @@ export async function sendRawToQz(data: string, printerName?: string) {
 	await qz.print(config, printData);
 }
 
-async function ensureQzPrinterReady(printerName?: string) {
+export async function prepareQzPrinter(
+	printerName?: string,
+	profile?: Record<string, any> | null,
+	localOnly = false,
+) {
 	if (!qz.websocket.isActive()) {
-		const connected = await connectQzTray();
+		const connected = await connectQzTray({
+			timeoutMs: QZ_PRINT_CONNECT_TIMEOUT_MS,
+		});
 		if (!connected) {
 			if (qzReconnectPaused.value) {
-				throw new Error(translate("QZ Tray is manually disconnected. Press Connect to enable it again."));
+				throw new QzPrinterUnavailableError(
+					translate(
+						"QZ Tray is manually disconnected. Press Connect to enable it again.",
+					),
+				);
 			}
-			throw new Error(translate("QZ Tray is not available."));
+			throw new QzPrinterUnavailableError(
+				translate("QZ Tray is not available."),
+			);
 		}
 	}
 
 	let printer =
 		printerName ||
+		(!localOnly && (await terminalPrinter(profile ?? undefined))) ||
+		profile?.posa_qz_printer_name ||
 		getSavedPrinterName() ||
 		getProfileDefaultPrinterName() ||
 		selectedQzPrinter.value;
@@ -479,7 +584,9 @@ async function ensureQzPrinterReady(printerName?: string) {
 	}
 
 	if (!printer) {
-		throw new Error(translate("No QZ printer selected."));
+		throw new QzPrinterUnavailableError(
+			translate("No QZ printer selected."),
+		);
 	}
 
 	return printer;
@@ -490,9 +597,18 @@ export async function printDocumentViaQz(options: QzPrintDocumentOptions) {
 		throw new Error(translate("Invalid print document details."));
 	}
 
+	// Fail fast before requesting/rendering the document when QZ is unavailable.
+	const printerName = await prepareQzPrinter(
+		options.printerName,
+		options.profile,
+		options.localOnly,
+	);
+
 	const printFormat = options.printFormat || DEFAULT_PRINT_FORMAT;
 	const noLetterhead =
-		options.letterhead && String(options.letterhead).trim() ? 0 : options.noLetterhead ?? 1;
+		options.letterhead && String(options.letterhead).trim()
+			? 0
+			: (options.noLetterhead ?? 1);
 
 	const response = await frappe.call({
 		method: "frappe.www.printview.get_html_and_style",
@@ -512,5 +628,8 @@ export async function printDocumentViaQz(options: QzPrintDocumentOptions) {
 		throw new Error(translate("Unable to load print HTML from server."));
 	}
 
-	await printHtmlViaQz(buildPrintHtml(html, style), options);
+	await printHtmlViaQz(buildPrintHtml(html, style), {
+		...options,
+		printerName,
+	});
 }

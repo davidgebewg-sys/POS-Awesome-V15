@@ -87,7 +87,20 @@ class TestEmployeesApi(unittest.TestCase):
             "posawesome.posawesome.api.employees"
         )
         _install_frappe_stub()
-        cls.employees = _load_employees_module()
+        # Keep these unit tests independent of an installed Frappe site. Every
+        # authorization/terminal helper is configured explicitly in setUp.
+        access = types.ModuleType("posawesome.posawesome.api.pos_access")
+        access.POS_SUPERVISOR_ROLE = "POS Awesome Supervisor"
+        access.get_authenticated_pos_user = lambda: ""
+        access.get_authorized_pos_profile = lambda profile: {}
+        access.user_can_manage_pos = lambda user: False
+        terminal = types.ModuleType("posawesome.posawesome.api.terminal_state")
+        terminal.activate_verified_cashier = lambda *args: {}
+        terminal.get_active_terminal_cashier = lambda *args: ""
+        terminal.get_authorized_terminal_state = lambda *args: {}
+        terminal.lock_authorized_terminal = lambda *args: {}
+        with patch.dict(sys.modules, {access.__name__: access, terminal.__name__: terminal}):
+            cls.employees = _load_employees_module()
         cls.production_create_cashier_pin_attempt_tracker = staticmethod(
             cls.employees._create_cashier_pin_attempt_tracker
         )
@@ -146,6 +159,12 @@ class TestEmployeesApi(unittest.TestCase):
             has_column=lambda *args, **kwargs: False,
         )
 
+    def test_unconfigured_cashier_pin_does_not_raise_a_framework_message(self):
+        user = types.SimpleNamespace(get_password=Mock(return_value=None))
+
+        self.assertEqual(self.employees._get_user_pin(user), "")
+        user.get_password.assert_called_once_with("posa_pos_pin", raise_exception=False)
+
     def test_get_terminal_employees_returns_profile_users_with_current_flag(self):
         self.employees.frappe.session.user = "cashier@example.com"
         self.employees.frappe.get_roles = lambda user=None: []
@@ -177,7 +196,7 @@ class TestEmployeesApi(unittest.TestCase):
             def __init__(self, name):
                 self.name = name
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return "1234" if self.name == "cashier@example.com" else "123456"
 
         self.employees.frappe.get_doc = lambda doctype, name: FakeUserDoc(name)
@@ -193,6 +212,15 @@ class TestEmployeesApi(unittest.TestCase):
         self.assertFalse(result[1]["is_current"])
         self.assertFalse(result[1]["is_supervisor"])
         self.assertEqual(result[1]["pin_length"], 6)
+        self.assertNotIn("offline_access", result[0])
+
+        offline = types.ModuleType("posawesome.posawesome.api.offline_cashier")
+        offline.create_offline_cashier_access = Mock(return_value={"ciphertext": "encrypted-grant"})
+        with patch.dict(sys.modules, {offline.__name__: offline}):
+            prepared = self.employees.get_terminal_employees("Main POS", include_offline_access="1")
+        self.assertEqual(prepared[1]["offline_access"], {"ciphertext": "encrypted-grant"})
+        self.assertEqual(offline.create_offline_cashier_access.call_count, 2)
+        offline.create_offline_cashier_access.assert_any_call("Main POS", "backup@example.com", "123456")
 
     def test_get_terminal_employees_marks_supervisor_from_user_role(self):
         self.employees.frappe.session.user = "cashier@example.com"
@@ -275,7 +303,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.posa_is_pos_supervisor = 0
                 self.flags = types.SimpleNamespace()
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 self.last_password_field = fieldname
                 return "1234"
 
@@ -321,7 +349,7 @@ class TestEmployeesApi(unittest.TestCase):
             enabled = 1
             posa_is_pos_supervisor = 0
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return "1234"
 
         self.employees.frappe.get_all = lambda doctype, **kwargs: (
@@ -412,7 +440,7 @@ class TestEmployeesApi(unittest.TestCase):
             def __init__(self):
                 self.password_reads = 0
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 self.password_reads += 1
                 return "1234"
 
@@ -452,7 +480,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.full_name = name
                 self.pin = pin
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return self.pin
 
         user_docs = {
@@ -501,7 +529,7 @@ class TestEmployeesApi(unittest.TestCase):
             enabled = 1
             posa_is_pos_supervisor = 0
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return "1234"
 
         self.employees.frappe.get_all = lambda doctype, **kwargs: (
@@ -541,7 +569,7 @@ class TestEmployeesApi(unittest.TestCase):
             enabled = 1
             posa_is_pos_supervisor = 0
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 raise AssertionError("PIN must not be read without the attempt lock")
 
         self.employees.frappe.get_all = lambda doctype, **kwargs: (
@@ -573,7 +601,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.enabled = 1
                 self.posa_is_pos_supervisor = 1
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 self.last_password_field = fieldname
                 return "4321"
 
@@ -600,8 +628,8 @@ class TestEmployeesApi(unittest.TestCase):
                 self.saved = False
                 self.saved_value = None
 
-            def get_password(self, fieldname):
-                return ""
+            def get_password(self, fieldname, raise_exception=True):
+                return self.saved_value or ""
 
             def set(self, fieldname, value):
                 self.saved_field = fieldname
@@ -627,6 +655,140 @@ class TestEmployeesApi(unittest.TestCase):
         self.assertTrue(user_doc.saved)
         self.assertTrue(result["has_pin"])
 
+    def _first_pin_user(self, pin="", *, enabled=1, assigned=True):
+        module_name = "posawesome.posawesome.api.terminal_state"
+        spec = importlib.util.spec_from_file_location(
+            module_name, pathlib.Path(__file__).with_name("terminal_state.py")
+        )
+        terminal_state = importlib.util.module_from_spec(spec)
+        frappe_utils = types.ModuleType("frappe.utils")
+        frappe_utils.cstr = lambda value: str(value or "")
+        frappe_utils.now_datetime = lambda: "2026-07-12 20:00:00"
+        access = types.ModuleType("posawesome.posawesome.api.pos_access")
+        access.get_authenticated_pos_user = self.employees.get_authenticated_pos_user
+        access.get_authorized_pos_profile = self.employees.get_authorized_pos_profile
+        with patch.dict(sys.modules, {
+            module_name: terminal_state,
+            frappe_utils.__name__: frappe_utils,
+            access.__name__: access,
+        }):
+            spec.loader.exec_module(terminal_state)
+            from posawesome.posawesome.api.test_terminal_state import FakeCache
+
+        user_doc = types.SimpleNamespace(
+            name="cashier@example.com",
+            full_name="Main Cashier",
+            enabled=enabled,
+            posa_is_pos_supervisor=0,
+            flags=types.SimpleNamespace(),
+            pin=pin,
+        )
+        user_doc.get_password = lambda fieldname, raise_exception=True: user_doc.pin
+        user_doc.set = lambda fieldname, value: setattr(user_doc, "pin", value)
+        user_doc.save = Mock()
+        self.employees.frappe.get_doc = lambda doctype, name: user_doc
+        self.employees.frappe.get_roles = lambda user=None: []
+        self.employees.frappe.get_all = lambda doctype, **kwargs: (
+            [{"user": user_doc.name}]
+            if doctype == "POS Profile User" and assigned else []
+        )
+        self.employees.frappe.session.sid = "synthetic-first-pin-session"
+        self.employees.frappe.cache = FakeCache()
+        self.employees.frappe.db.exists = lambda doctype, filters: (
+            doctype == "POS Profile User"
+            and filters == {"parent": "Main POS", "user": user_doc.name}
+            and assigned
+        )
+        self.employees.frappe.db.get_value = lambda *args: enabled
+        terminal_patch = patch.object(terminal_state, "frappe", self.employees.frappe)
+        terminal_patch.start()
+        self.addCleanup(terminal_patch.stop)
+        self.employees.activate_verified_cashier = terminal_state.activate_verified_cashier
+        return user_doc, terminal_state
+
+    def test_first_pin_creation_verifies_and_persists_unlocked_self_cashier(self):
+        user_doc, terminal_state = self._first_pin_user()
+
+        result = self.employees.save_cashier_pin("Main POS", user_doc.name, "0578")
+
+        self.assertEqual(user_doc.pin, "0578")
+        user_doc.save.assert_called_once_with(ignore_permissions=True)
+        self.assertIn("terminal_state", result)
+        self.assertEqual(result["terminal_state"]["active_cashier"], user_doc.name)
+        self.assertFalse(result["terminal_state"]["locked"])
+        reloaded = terminal_state._read_state("Main POS")
+        self.assertFalse(reloaded["locked"])
+        self.assertEqual(reloaded["active_cashier"], user_doc.name)
+        self.assertEqual([event for _, event in self.pin_attempt_events], [
+            "lock_acquired", "checked", "succeeded", "lock_released",
+        ])
+
+    def test_first_pin_creation_does_not_override_an_attempt_lockout(self):
+        user_doc, terminal_state = self._first_pin_user()
+        key = self.employees._cashier_pin_attempt_key(
+            user_doc.name, "Main POS", user_doc.name, "192.0.2.10"
+        )
+        self.pin_attempt_state[key] = 5
+
+        with self.assertRaisesRegex(Exception, "Invalid cashier PIN"):
+            self.employees.save_cashier_pin("Main POS", user_doc.name, "0578")
+
+        self.assertTrue(terminal_state._read_state("Main POS")["locked"])
+        self.assertEqual(self.pin_attempt_state[key], 5)
+
+    def test_existing_pin_change_does_not_activate_or_clear_lockout(self):
+        user_doc, terminal_state = self._first_pin_user(pin="1234")
+        key = self.employees._cashier_pin_attempt_key(
+            user_doc.name, "Main POS", user_doc.name, "192.0.2.10"
+        )
+        self.pin_attempt_state[key] = 5
+
+        result = self.employees.save_cashier_pin("Main POS", user_doc.name, "5678", "1234")
+
+        self.assertNotIn("terminal_state", result)
+        self.assertTrue(terminal_state._read_state("Main POS")["locked"])
+        with self.assertRaisesRegex(Exception, "Invalid cashier PIN"):
+            self.employees.verify_terminal_employee_pin("Main POS", user_doc.name, "5678")
+        self.assertEqual(self.pin_attempt_state[key], 5)
+
+    def test_stale_first_use_request_cannot_replace_an_existing_pin(self):
+        user_doc, terminal_state = self._first_pin_user(pin="1234")
+
+        with self.assertRaisesRegex(Exception, "Current PIN is incorrect"):
+            self.employees.save_cashier_pin("Main POS", user_doc.name, "5678")
+
+        self.assertEqual(user_doc.pin, "1234")
+        user_doc.save.assert_not_called()
+        self.assertTrue(terminal_state._read_state("Main POS")["locked"])
+
+    def test_first_pin_creation_preserves_validation_and_terminal_membership(self):
+        for pin in ("123", "123456789", "12ab", ""):
+            with self.subTest(pin=pin):
+                user_doc, terminal_state = self._first_pin_user()
+                with self.assertRaises(Exception):
+                    self.employees.save_cashier_pin("Main POS", user_doc.name, pin)
+                user_doc.save.assert_not_called()
+                self.assertTrue(terminal_state._read_state("Main POS")["locked"])
+        for options, error in (({"enabled": 0}, "disabled"), ({"assigned": False}, "not assigned")):
+            with self.subTest(options=options):
+                user_doc, terminal_state = self._first_pin_user(**options)
+                with self.assertRaisesRegex(Exception, error):
+                    self.employees.save_cashier_pin("Main POS", user_doc.name, "5678")
+                user_doc.save.assert_not_called()
+                self.assertTrue(terminal_state._read_state("Main POS")["locked"])
+
+    def test_supervisor_first_pin_for_another_cashier_does_not_activate_them(self):
+        user_doc, terminal_state = self._first_pin_user()
+        self.employees.frappe.session.user = "supervisor@example.com"
+        self.employees.user_can_manage_pos = lambda user: True
+
+        result = self.employees.save_cashier_pin("Main POS", user_doc.name, "5678")
+
+        self.assertTrue(result["has_pin"])
+        self.assertNotIn("terminal_state", result)
+        self.assertTrue(terminal_state._read_state("Main POS")["locked"])
+        self.assertEqual(self.pin_attempt_events, [])
+
     def test_save_cashier_pin_requires_current_pin_when_one_exists(self):
         self.employees.frappe.get_roles = lambda user=None: []
 
@@ -638,7 +800,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.posa_is_pos_supervisor = 0
                 self.flags = types.SimpleNamespace()
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return "4321"
 
             def set(self, fieldname, value):
@@ -716,7 +878,7 @@ class TestEmployeesApi(unittest.TestCase):
             def __init__(self):
                 self.saved_value = None
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return ""
 
             def set(self, fieldname, value):

@@ -1016,9 +1016,9 @@ export function useItemAddition() {
 	// Reset all invoice fields to default/empty values
 	const clearInvoice = (
 		context,
-		options: { preserveStickies?: boolean } = {},
+		options: { preserveStickies?: boolean; preserveExchange?: boolean } = {},
 	) => {
-		const { preserveStickies = false } = options;
+		const { preserveStickies = false, preserveExchange = false } = options;
 		const previousInvoiceType = context.invoiceType;
 		const wasReturn =
 			previousInvoiceType === "Return" ||
@@ -1027,6 +1027,7 @@ export function useItemAddition() {
 
 		if (context.invoiceStore) {
 			context.invoiceStore.clear({ preserveStickies });
+			if (!preserveExchange) context.invoiceStore.clearExchange?.();
 		} else {
 			context.items = [];
 			context.packed_items = [];
@@ -1051,7 +1052,17 @@ export function useItemAddition() {
 		// Reset posting date to today
 		context.posting_date = frappe.datetime.nowdate();
 
-		// Reset price list to default
+		if (parseBooleanSetting(context.pos_profile?.posa_enable_price_list_dropdown)) {
+			context.manualPriceList = "";
+			const defaultCustomer = context.pos_profile.customer;
+			const customerInfo = context.customer_info?.name === defaultCustomer
+				? context.customer_info
+				: null;
+			context.selected_price_list =
+				customerInfo?.customer_price_list ||
+				customerInfo?.customer_group_price_list ||
+				context.pos_profile.selling_price_list;
+		}
 		if (context.update_price_list) context.update_price_list();
 
 		// Always reset to default customer after invoice

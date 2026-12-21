@@ -5,6 +5,7 @@ import {
 	loadDocumentSourceRecord,
 } from "../../../utils/documentSources";
 import { resolvePosDocumentDoctype } from "../../../utils/posDocumentMode";
+import { hasMissingPriceListRate, warnMissingPriceListRates } from "./item_updates";
 
 declare const __: (_text: string, _args?: any[]) => string;
 declare const frappe: any;
@@ -14,6 +15,21 @@ const showCompactPanel = (context: any, panel: "selector" | "invoice") => {
 };
 
 export async function show_payment(context: any) {
+	if (context.priceListSwitching) return;
+	const missingItems = context.items.filter(hasMissingPriceListRate);
+	if (missingItems.length) {
+		warnMissingPriceListRates(context, missingItems);
+		context.focusMissingPriceListItem?.(missingItems[0]);
+		return;
+	}
+	// Ignore repeat Pay requests (double-click, Pay + F9, dock button) while one
+	// is still validating/saving. Parallel update_invoice calls for the same
+	// draft race on the same rows and fail with a database deadlock.
+	if (context._showPaymentInFlight) {
+		return;
+	}
+	context._showPaymentInFlight = true;
+
 	if (context._suppressClosePaymentsTimer) {
 		clearTimeout(context._suppressClosePaymentsTimer);
 		context._suppressClosePaymentsTimer = null;
@@ -155,6 +171,14 @@ export async function show_payment(context: any) {
 		if (carriedRefundableAmount != null && invoice_doc) {
 			invoice_doc.posa_refundable_amount = carriedRefundableAmount;
 		}
+		const exchangeSession = context.invoiceStore?.exchangeSession;
+		if (exchangeSession?.stage === "sale" && exchangeSession.returnDoc) {
+			if (exchangeSession.returnDoc.customer !== invoice_doc.customer) {
+				throw new Error(__("Replacement sale customer must match the return customer."));
+			}
+			invoice_doc.posa_exchange_credit = Number(exchangeSession.returnTotal || 0);
+			invoice_doc.posa_exchange_request_id = exchangeSession.clientRequestId;
+		}
 
 		context.eventBus.emit("show_payment", "true");
 		context.eventBus.emit("send_invoice_doc_payment", invoice_doc);
@@ -166,6 +190,7 @@ export async function show_payment(context: any) {
 			message: error.message,
 		});
 	} finally {
+		context._showPaymentInFlight = false;
 		context._suppressClosePaymentsTimer = setTimeout(() => {
 			context._suppressClosePayments = false;
 			context._suppressClosePaymentsTimer = null;
@@ -394,6 +419,8 @@ export async function change_price_list_rate(
 					price_list: priceList,
 					rate: nextRate,
 					uom: item.uom || item.stock_uom || undefined,
+					pos_profile: context.pos_profile?.name,
+					customer: context.customer || undefined,
 				},
 			});
 			item._price_list_rate_persisted = true;

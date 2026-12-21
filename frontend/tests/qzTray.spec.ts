@@ -19,10 +19,12 @@ const qzMock = vi.hoisted(() => {
 		setCertificatePromise: vi.fn(),
 		setSignatureAlgorithm: vi.fn(),
 		setSignaturePromise: vi.fn(),
-		createConfig: vi.fn((printer: string, options: Record<string, any>) => ({
-			printer,
-			options,
-		})),
+		createConfig: vi.fn(
+			(printer: string, options: Record<string, any>) => ({
+				printer,
+				options,
+			}),
+		),
 		print: vi.fn(async () => undefined),
 		setActive(value: boolean) {
 			websocketActive = value;
@@ -74,6 +76,39 @@ describe("qzTray service", () => {
 		};
 	});
 
+	it("resolves the verified terminal only for automatic online jobs", async () => {
+		const { prepareQzPrinter } = await import(
+			"../src/posapp/services/qzTray"
+		);
+		qzMock.setActive(true);
+		const profile = {
+			name: "Till",
+			company: "AC",
+			posa_qz_printer_name: "Default",
+		};
+		qzMock.posProfile.value = profile;
+		const rpc = (globalThis as any).frappe;
+		expect(await prepareQzPrinter()).toBe("Default");
+		rpc.boot = { posa_terminal_printing: true };
+		expect(await prepareQzPrinter("Manual")).toBe("Manual");
+		expect(await prepareQzPrinter(undefined, profile, true)).toBe(
+			"Default",
+		);
+		expect(rpc.call).not.toHaveBeenCalled();
+		rpc.call
+			.mockResolvedValueOnce({ message: "Registered" })
+			.mockResolvedValueOnce({})
+			.mockRejectedValueOnce(new Error());
+		expect(await prepareQzPrinter(undefined, profile)).toBe("Registered");
+		expect(rpc.call).toHaveBeenCalledWith(
+			expect.objectContaining({
+				args: { pos_profile: "Till", company: "AC" },
+			}),
+		);
+		expect(await prepareQzPrinter()).toBe("Default");
+		await expect(prepareQzPrinter()).rejects.toThrow(/verify/);
+	});
+
 	it("keeps QZ disconnected until the user manually reconnects", async () => {
 		const qzTray = await import("../src/posapp/services/qzTray");
 		qzMock.setActive(true);
@@ -103,6 +138,62 @@ describe("qzTray service", () => {
 		const printersAfterReconnect = await qzTray.findQzPrinters();
 
 		expect(printersAfterReconnect).toEqual(["Receipt Printer"]);
+	});
+
+	it("fails a print connection quickly when QZ does not respond", async () => {
+		vi.useFakeTimers();
+		qzMock.connect.mockImplementationOnce(
+			() => new Promise(() => undefined),
+		);
+
+		try {
+			const qzTray = await import("../src/posapp/services/qzTray");
+			const printPromise = qzTray.printHtmlViaQz("<p>Receipt</p>");
+			const rejection = expect(printPromise).rejects.toThrow(
+				"QZ Tray is not available",
+			);
+
+			await vi.advanceTimersByTimeAsync(
+				qzTray.QZ_PRINT_CONNECT_TIMEOUT_MS,
+			);
+
+			await rejection;
+			expect(qzMock.print).not.toHaveBeenCalled();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("checks QZ availability before requesting document print HTML", async () => {
+		qzMock.connect.mockRejectedValueOnce(new Error("QZ is stopped"));
+		const qzTray = await import("../src/posapp/services/qzTray");
+
+		await expect(
+			qzTray.printDocumentViaQz({
+				doctype: "Sales Invoice",
+				name: "SINV-0001",
+				printerName: "Receipt Printer",
+			}),
+		).rejects.toThrow("QZ Tray is not available");
+
+		expect((globalThis as any).frappe.call).not.toHaveBeenCalled();
+	});
+
+	it("allows immediate browser fallback for a QZ preflight failure", async () => {
+		const qzTray = await import("../src/posapp/services/qzTray");
+		const { confirmDocumentPrintFallback } = await import(
+			"../src/posapp/services/documentPrint"
+		);
+		const confirmSpy = vi.spyOn(window, "confirm");
+
+		expect(
+			confirmDocumentPrintFallback(
+				new qzTray.QzPrinterUnavailableError(
+					"QZ Tray is not available.",
+				),
+			),
+		).toBe(true);
+		expect(confirmSpy).not.toHaveBeenCalled();
 	});
 
 	it("uses the POS Profile default printer until this browser saves a manual override", async () => {

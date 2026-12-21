@@ -1,27 +1,37 @@
 <div align="center">
-    <img src="https://frappecloud.com/files/pos.png" height="128">
-    <h2>POS AWESOME</h2>
+    <img src="posawesome/public/icons/logo-144.png" width="84" alt="">
+    <h1>POS Awesome</h1>
+    <p>Open-source point of sale for <a href="https://github.com/frappe/erpnext">ERPNext v15 and v16</a></p>
+    <p>
+        <a href="#quick-start">Quick start</a> ·
+        <a href="#checkout-tour">Checkout tour</a> ·
+        <a href="#store-operations">Store operations</a> ·
+        <a href="#settings-center">Settings Center</a> ·
+        <a href="#main-features">Features</a> ·
+        <a href="#shortcuts">Keyboard shortcuts</a>
+    </p>
 </div>
 
-#### An open-source Point of Sale for [Erpnext](https://github.com/frappe/erpnext) using [Vue.js](https://github.com/vuejs/vue) and [Vuetify](https://github.com/vuetifyjs/vuetify) (VERSION 15 and 16 Support)
+Scan a barcode or type an item name, adjust quantities in the cart, and take payment. If the connection drops, [offline mode](#offline-mode) keeps eligible sales on the register for sync when it reconnects.
 
----
+![Classic checkout with the café catalog on the left and an $18 Walk-In sale on the right](docs/images/readme/checkout.png)
 
-NOTE: Application is undergoing major refactoring. please report for any bug or issue it will be solved on high priority. For now it is stable and tested.
+*Classic checkout on ERPNext v16. Screenshots use demo products, stock levels and receipts. Available controls depend on your POS Profile and permissions.*
 
-Recommended to use stable version for production. 
+## Quick Start
 
-### Quick Start
+Use a stable release for production. Test updates on a staging site first.
 
-Follow these steps to install and start using POS Awesome:
+1. **Install the app** from your Bench directory. Replace `your.site.name` with your ERPNext site name.
 
-1. **Install the app** in your bench:
-    1. `bench get-app https://github.com/defendicon/POS-Awesome-V15`
-    2. `bench setup requirements`
-    3. `bench build --app posawesome`
-    4. `bench restart`
-    5. `bench --site your.site.name install-app posawesome`
-    6. `bench --site your.site.name migrate`
+    ```bash
+    bench get-app https://github.com/defendicon/POS-Awesome-V15
+    bench setup requirements
+    bench build --app posawesome
+    bench restart
+    bench --site your.site.name install-app posawesome
+    bench --site your.site.name migrate
+    ```
 
 2. **Open the POS Awesome workspace**
 
@@ -49,7 +59,46 @@ Follow these steps to install and start using POS Awesome:
 
 For more details, see the [POS Awesome Wiki](https://github.com/yrestom/POS-Awesome/wiki).
 
-### Docker Deployment
+## Checkout tour
+
+### Build a sale
+
+Open `/app/posapp` and start a shift. In **Classic**, type while the checkout has focus to jump to item search, or select a product from the catalog. Confirm the customer in **Customer Details** and the quantities in **Invoice Items** before choosing **PAY**.
+
+In the café example above, two Cold Brews at $4.50 each, one Oat Latte at $6 and one Espresso at $3 add up to **$18**. Use **Save & Clear** to serve another customer first, then reopen the sale from **Drafts**.
+
+### Take payment
+
+Choose a payment method and check **Paid Amount** and **Change** against the total. In this example the customer pays $18 in cash and receives no change. Choose **Submit** to finish or **Submit & Print** for a receipt.
+
+![Cash payment showing $18 paid, zero change, and the two submission options](docs/images/readme/payment.png)
+
+### Find a receipt
+
+Open **Invoice Mgmt → History** and select **List**. Search by invoice number or customer. Narrow the results by POS Profile, status or date range. Switch to **Unpaid** to collect a balance, **Drafts** to resume a saved sale, or **Returns** to look up a return.
+
+![Invoice Management showing the profile selector, date filters, sales totals and example receipts](docs/images/readme/history.png)
+
+## Store operations
+
+- **Awesome Dashboard → Procurement** shows reorder suggestions by warehouse in the item's stock unit. Select lines and choose **Review selected lines** before creating an order. Refreshing the report clears the selection. Review never creates a purchase order.
+- **Awesome Dashboard → Sales → Owner actions** links supervisors to low stock, reorder suggestions, the oldest visible overdue invoices and recent closing cash differences. Sales team figures use the allocated percentage of net sales in company currency. Invoice Sync opens this device's queue even if the dashboard covers several profiles.
+- **Invoice Mgmt → History → List → View invoice details** shows the customer's mobile. Choose **Open WhatsApp** for a prefilled receipt or **Other number** for a one-time recipient. [Configure WhatsApp Business](docs/WHATSAPP_RECEIPTS.md) for one-click PDF sending.
+- **Quick Tools → Terminal setup** shows the current profile, shift, catalog, pricing, stock and sync status. Scan a test barcode with an Enter suffix, verify the printout and drawer manually, and check the active keys. Managers can change the five configurable keys in Settings Center. Hardware checkmarks last only while the guide is open.
+
+## Settings Center
+
+Open `/app/posapp/settings` as **Administrator** or with the **System Manager** or **POS Awesome Settings Manager** role. Saving changes also requires write access to the selected profile.
+
+Choose the **Company** and **Selling setup**, then search for **POS Interface**. Choose Classic, POS Awesome Retail or POS Awesome Counter Grid. Smaller screens fall back to Classic when the selected layout needs more space.
+
+![Settings Center search showing POS Interface for the Demo Counter setup](docs/images/readme/interface.png)
+
+Select **Review changes** to check the setup name and compare the old and new values. **Save & Return to POS** loads the active setup while online. On other registers, finish the current sale before reloading.
+
+<img src="docs/images/readme/review.png" width="540" alt="Review changes for Demo Counter from Classic to POS Awesome Retail, with options to edit, save or return to POS">
+
+## Docker Deployment
 
 POS Awesome is Docker-ready as a Frappe custom-image app. Use
 [`docker/apps.json`](docker/apps.json) for ERPNext/Frappe 16 or
@@ -119,6 +168,29 @@ The POS frontend has been migrated to TypeScript. If you add new modules, prefer
 
 ---
 
+### Item Exchange
+
+Item exchange creates a linked return Sales Invoice and replacement Sales Invoice while keeping ERPNext stock, receivable, and accounting entries separate and auditable.
+
+- Enable **Allow Return** and **Allow Item Exchange** on the POS Profile.
+- Start from a submitted Sales Invoice, select the quantities being returned, then add replacement items to the active sale.
+- The return and replacement use the same company, POS Profile, customer, and currency.
+- Return credit is allocated against the replacement invoice automatically.
+- The cashier collects only a positive difference. Excess return value remains customer credit, and equal values complete as an even exchange.
+- Submission is online-only, synchronous, and idempotent. A lost response can recover the completed exchange without creating duplicate invoices.
+- Browser, QZ HTML, and raw ESC/POS printing produce one combined exchange receipt containing both item groups, both invoice references, allocated credit, payment, and final customer credit/payment result.
+- **Print Last Invoice** reprints the combined receipt for the most recent exchange in the current POS session.
+- System Managers can cancel a completed exchange in dependency order: reconciliation journal, replacement invoice, then return invoice. The audit record cannot be deleted while linked documents remain submitted.
+- Open **POS Awesome → Item Exchange → Item Exchange Audit** for date, company, POS Profile, opening shift, customer, cashier, status, settlement, currency, invoice, reconciliation, and request-ID reporting. Standard ERPNext export is available from the report.
+
+Current guardrails:
+
+- Exchange currently supports **Sales Invoice mode**. POS Invoice mode is intentionally blocked until an equivalent reconciliation path is verified.
+- Exchange cannot be submitted through the offline invoice queue.
+- Report amount summaries are shown only when completed rows use one currency; mixed currencies are never added together.
+
+---
+
 ### Payments & Write-Offs
 
 - Write-off amount is capped by POS Profile and validated against payment coverage.
@@ -135,7 +207,7 @@ The POS frontend has been migrated to TypeScript. If you add new modules, prefer
 
 ---
 
-### Offline Mode
+## Offline Mode
 
 - Invoices, customers, and payments can be created offline.
 - Background sync replays changes when connectivity returns.
@@ -218,6 +290,7 @@ Supported raw print paths:
 - **Invoices / POS Invoices**: supported through POS Profile raw receipt printing.
 - **Sales Orders**: supported through the same POS Profile raw receipt printing flow.
 - **Payment Entries / receipts**: supported through the same POS Profile raw receipt printing flow.
+- **Item exchanges**: supported as one combined return/replacement receipt through browser, QZ HTML, or raw ESC/POS output.
 
 #### Setup
 
@@ -308,6 +381,23 @@ For deployment details, see `CASH_MOVEMENT_ROLLOUT.md`.
 
 ---
 
+### Additional Operational Controls And Audit Features
+
+The following production features are also available and are controlled by POS Profile or related POS Awesome setup records:
+
+- **Awesome Dashboard**: sales, payments, customer, product, staff, inventory, supplier, stock-movement, discount/void/return, branch, and finance insights with supervisor and company/profile scope controls.
+- **Customer Display**: a separate customer-facing display that receives the live cart, totals, payments, and completion state; it can be opened manually or automatically and retains a safe offline snapshot.
+- **Below-Cost Sale Guard**: configurable block, warning, or POS Supervisor override policy with minimum margin, missing-cost handling, mandatory override reason, approver, and invoice audit fields.
+- **Return Validity**: optional POS Settings/POS Profile return-validity days stored on submitted invoices and enforced when selecting an invoice for return.
+- **Multi-Currency Tender And Change**: payment methods can retain original tender currency, exchange rate, account currency, and invoice equivalent; physical change can be recorded in configured currencies.
+- **Barcode And Label Printing**: ZPL, EPL, and HTML output uses the centrally selected QZ Tray printer, with configurable label dimensions, DPI, optional RFID encoding, browser fallback, and barcode print audit logs.
+- **Print Format Rules**: customer-group-specific print format selection can override the default POS Profile print format where configured.
+- **Invoice Submission Ledger**: background and duplicate-safe submissions retain request identity and processing status for operational recovery and audit.
+- **Sales Person Assignment**: restrict the selectable Sales Persons from the POS Profile and assign the selected person while completing the sale.
+- **Extended Customer Details**: customer creation and editing support birthday, referral, contact, tax, and address information used by POS customer workflows.
+
+---
+
 ### Debugging (Quick Tips)
 
 - Check browser console for errors and attached logs with issue for better debugging.
@@ -330,7 +420,7 @@ Notes:
 - If connectivity drops, an offline screen appears with options to retry or change the saved server.
 - Windows (`.exe`) builds require Wine/Mono when running `electron-builder` on Linux. By default, `yarn electron:build` targets the current platform and writes artifacts into `dist-electron/`.
 
-### Main Features
+## Main Features
 
 #### 🏗️ Architecture (New)
 
@@ -361,6 +451,7 @@ Notes:
 - **Purchase Orders**: Create supplier/vendor Purchase Orders from POS, with optional Purchase Receipt, Purchase Invoice, and supplier payment creation.
 - **Purchase Receiving**: Receive stock from POS when allowed by POS Profile.
 - **Returns**: Process returns for Cash or Customer Credit (Credit Note).
+- **Item Exchange**: Return selected items, add replacements, allocate the credit, and collect only the net difference using linked ERPNext invoices.
 - **Credit Sales**: Support for credit sales with configurable due dates.
 - **Change Posting Date**: Ability to change the transaction posting date (backdating) if allowed by profile.
 - **Additional Notes**: Fields for internal notes and authorization codes.
@@ -368,6 +459,7 @@ Notes:
 - **Submitted Invoice Correction**: Authorized users can preview and submit controlled amendments to eligible POS and Sales Invoices.
 - **Settlement Guidance**: Invoice corrections show whether the cashier must collect or refund a difference and rebalance the primary payment automatically.
 - **Cashier Audit Trail**: The verified cashier is recorded on submitted POS and Sales Invoices.
+- **Exchange Audit Trail**: Linked original, return, replacement, reconciliation, settlement, cashier, and request references are available in the Item Exchange Audit report.
 
 #### 📦 Inventory & Products
 
@@ -438,9 +530,9 @@ Notes:
 - **Cash Movement**: Profile-controlled POS expenses and cash deposits with closing-shift impact.
 - **Customer Balance**: Option to display current customer balance on the main screen.
 - **Address Management**: Manage multiple shipping addresses for customers.
-- **ERPNext v15 Support**: Fully compatible with the latest ERPNext version.
+- **ERPNext v15 and v16 Support**: Supported on both ERPNext/Frappe 15 and 16 runtimes.
 
-### Shortcuts:
+## Shortcuts
 
 #### Global (Invoice Screen)
 
@@ -520,6 +612,8 @@ These commands will rewrite files in-place so the CI checks pass.
 ---
 
 ### Contributing
+
+Use the [POS Awesome improvement roadmap](docs/POS_IMPROVEMENT_ROADMAP.md) to find open work, claim tasks, and record verification.
 
 1. [Issue Guidelines](https://github.com/frappe/erpnext/wiki/Issue-Guidelines)
 2. [Pull Request Requirements](https://github.com/frappe/erpnext/wiki/Contribution-Guidelines)

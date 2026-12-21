@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { shallowMount } from "@vue/test-utils";
+import { flushPromises, shallowMount } from "@vue/test-utils";
 
 const offlineMocks = vi.hoisted(() => ({
-	getOfflineInvoices: vi.fn(),
-	deleteOfflineInvoice: vi.fn(async () => undefined),
+	getInvoiceRecoveryRows: vi.fn(),
+	retryInvoiceRecovery: vi.fn(),
+	reconcileRecoveryInvoice: vi.fn(),
+	deleteUnsentRecoveryInvoice: vi.fn(async () => undefined),
 	getPendingOfflineInvoiceCount: vi.fn(() => 0),
 }));
 
@@ -15,7 +17,7 @@ import OfflineInvoicesDialog from "../src/posapp/components/OfflineInvoices.vue"
 
 describe("OfflineInvoicesDialog queue refresh", () => {
 	beforeEach(() => {
-		offlineMocks.getOfflineInvoices.mockReset();
+		offlineMocks.getInvoiceRecoveryRows.mockReset();
 		vi.stubGlobal("__", (value: string) => value);
 		(window as any).get_currency_symbol = () => "Rs";
 	});
@@ -25,8 +27,25 @@ describe("OfflineInvoicesDialog queue refresh", () => {
 		delete (window as any).get_currency_symbol;
 	});
 
+	it("does not claim that pending sales are cleared while the queue is loading or unreadable", async () => {
+		let rejectLoad!: (error: Error) => void;
+		offlineMocks.getInvoiceRecoveryRows.mockReturnValueOnce(
+			new Promise((_, reject) => (rejectLoad = reject)),
+		);
+		const wrapper = shallowMount(OfflineInvoicesDialog, {
+			props: { modelValue: true },
+			global: { renderStubDefaultSlot: true },
+		});
+
+		expect(wrapper.text()).not.toContain("No pending invoices");
+		rejectLoad(new Error("Offline storage cannot be read"));
+		await flushPromises();
+		expect(wrapper.get('[data-test="invoice-recovery-error"]').text()).toContain("Offline storage cannot be read");
+		expect(wrapper.text()).not.toContain("No pending invoices");
+	});
+
 	it("reloads the visible list when the shared pending count changes after sync", async () => {
-		offlineMocks.getOfflineInvoices
+		offlineMocks.getInvoiceRecoveryRows
 			.mockReturnValueOnce([
 				{
 					invoice: {
@@ -46,9 +65,9 @@ describe("OfflineInvoicesDialog queue refresh", () => {
 		});
 
 		await wrapper.setProps({ modelValue: true });
-		expect(offlineMocks.getOfflineInvoices).toHaveBeenCalledTimes(1);
+		expect(offlineMocks.getInvoiceRecoveryRows).toHaveBeenCalledTimes(1);
 
 		await wrapper.setProps({ pendingCount: 0 });
-		expect(offlineMocks.getOfflineInvoices).toHaveBeenCalledTimes(2);
+		expect(offlineMocks.getInvoiceRecoveryRows).toHaveBeenCalledTimes(2);
 	});
 });

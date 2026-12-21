@@ -19,6 +19,12 @@
 				/>
 			</v-card-title>
 			<v-card-text>
+				<CashierHandoverSummary
+					:cashier="currentCashier?.user || ''"
+					:profile="uiStore.posProfile"
+					:opening="uiStore.posOpeningShift?.name || ''"
+					:active="switchDialogOpen"
+				/>
 				<div class="employee-switch-dialog__copy">
 					{{ __("Choose the cashier currently operating this terminal.") }}
 				</div>
@@ -97,17 +103,15 @@
 						class="employee-switch-dialog__help"
 						data-test="cashier-pin-help"
 					>
-						{{
-							__(
-								"Set each cashier PIN in the User form and keep terminal members assigned in POS Profile User.",
-							)
-						}}
+						<strong v-if="isFirstPin">{{ __("Create your PIN") }}</strong>
+						<div>{{ pinHelp }}</div>
 					</v-alert>
 					<v-text-field
+						v-if="!needsSupervisor"
 						v-model="cashierPin"
 						:type="showPin ? 'text' : 'password'"
 						name="pos-cashier-switch-pin"
-						autocomplete="one-time-code"
+						:autocomplete="isFirstPin ? 'new-password' : 'one-time-code'"
 						inputmode="numeric"
 						pattern="[0-9]*"
 						data-1p-ignore="true"
@@ -117,9 +121,27 @@
 						variant="outlined"
 						density="comfortable"
 						hide-details="auto"
-						:label="__('Cashier PIN')"
+						:label="isFirstPin ? __('New PIN') : __('Cashier PIN')"
 						:data-test="'cashier-pin-input'"
 						@click:append-inner="showPin = !showPin"
+						@keyup.enter="submitSwitch"
+					/>
+					<v-text-field
+						v-if="isFirstPin"
+						v-model="confirmPin"
+						:type="showPin ? 'text' : 'password'"
+						name="pos-cashier-switch-confirm-pin"
+						autocomplete="new-password"
+						inputmode="numeric"
+						pattern="[0-9]*"
+						data-1p-ignore="true"
+						data-lpignore="true"
+						data-bwignore="true"
+						variant="outlined"
+						density="comfortable"
+						hide-details="auto"
+						class="mt-3"
+						:label="__('Confirm PIN')"
 						@keyup.enter="submitSwitch"
 					/>
 				</template>
@@ -145,7 +167,7 @@
 					data-test="cashier-pin-submit"
 					@click="submitSwitch"
 				>
-					{{ __("Use Cashier") }}
+					{{ isFirstPin ? __("Create PIN and unlock") : __("Use Cashier") }}
 				</v-btn>
 			</v-card-actions>
 		</v-card>
@@ -160,6 +182,12 @@
 				</div>
 			</v-card-title>
 			<v-card-text>
+				<CashierHandoverSummary
+					:cashier="currentCashier?.user || ''"
+					:profile="uiStore.posProfile"
+					:opening="uiStore.posOpeningShift?.name || ''"
+					:active="lockDialogOpen"
+				/>
 				<div class="employee-switch-dialog__copy">
 					{{ __("Select the cashier who is taking over this terminal.") }}
 				</div>
@@ -233,17 +261,15 @@
 						density="comfortable"
 						class="employee-switch-dialog__help"
 					>
-						{{
-							__(
-								"Set each cashier PIN in the User form and keep terminal members assigned in POS Profile User.",
-							)
-						}}
+						<strong v-if="isFirstPin">{{ __("Create your PIN") }}</strong>
+						<div>{{ pinHelp }}</div>
 					</v-alert>
 					<v-text-field
+						v-if="!needsSupervisor"
 						v-model="cashierPin"
 						:type="showPin ? 'text' : 'password'"
 						name="pos-terminal-unlock-pin"
-						autocomplete="one-time-code"
+						:autocomplete="isFirstPin ? 'new-password' : 'one-time-code'"
 						inputmode="numeric"
 						pattern="[0-9]*"
 						data-1p-ignore="true"
@@ -253,10 +279,28 @@
 						variant="outlined"
 						density="comfortable"
 						hide-details="auto"
-						:label="__('Cashier PIN')"
+						:label="isFirstPin ? __('New PIN') : __('Cashier PIN')"
 						data-test="terminal-unlock-pin"
 						autofocus
 						@click:append-inner="showPin = !showPin"
+						@keyup.enter="submitUnlock"
+					/>
+					<v-text-field
+						v-if="isFirstPin"
+						v-model="confirmPin"
+						:type="showPin ? 'text' : 'password'"
+						name="pos-terminal-unlock-confirm-pin"
+						autocomplete="new-password"
+						inputmode="numeric"
+						pattern="[0-9]*"
+						data-1p-ignore="true"
+						data-lpignore="true"
+						data-bwignore="true"
+						variant="outlined"
+						density="comfortable"
+						hide-details="auto"
+						class="mt-3"
+						:label="__('Confirm PIN')"
 						@keyup.enter="submitUnlock"
 					/>
 				</template>
@@ -281,7 +325,7 @@
 					{{ __("Cancel invoice submission") }}
 				</v-btn>
 				<v-btn color="primary" :disabled="!canSubmit" :loading="isSubmitting" @click="submitUnlock">
-					{{ __("Unlock POS") }}
+					{{ isFirstPin ? __("Create PIN and unlock") : __("Unlock POS") }}
 				</v-btn>
 			</v-card-actions>
 		</v-card>
@@ -293,9 +337,17 @@ import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useEmployeeStore } from "../../../stores/employeeStore";
 import { useUIStore } from "../../../stores/uiStore";
+import { isOffline } from "../../../../offline/index";
+import { loadOfflineCashiers, unlockOfflineCashier } from "../../../utils/offlineCashier";
+import CashierHandoverSummary from "./CashierHandoverSummary.vue";
+import { recordCashierHandover } from "../../../../offline/cashierHandover";
+import { useInvoiceStore } from "../../../stores/invoiceStore";
+import { useToastStore } from "../../../stores/toastStore";
 
 const employeeStore = useEmployeeStore();
 const uiStore = useUIStore();
+const invoiceStore = useInvoiceStore();
+const toastStore = useToastStore();
 const emit = defineEmits(["retry-load"]);
 const {
 	terminalEmployees,
@@ -308,6 +360,7 @@ const {
 } = storeToRefs(employeeStore);
 const selectedUser = ref("");
 const cashierPin = ref("");
+const confirmPin = ref("");
 const pinError = ref("");
 const isSubmitting = ref(false);
 const showPin = ref(false);
@@ -317,8 +370,7 @@ const posProfileName = computed(
 const cashiersLoading = computed(
 	() =>
 		!terminalEmployees.value.length &&
-		(terminalEmployeesLoadStatus.value === "idle" ||
-			terminalEmployeesLoadStatus.value === "loading"),
+		(terminalEmployeesLoadStatus.value === "idle" || terminalEmployeesLoadStatus.value === "loading"),
 );
 const cashiersLoadFailed = computed(
 	() => terminalEmployeesLoadStatus.value === "error" && !terminalEmployees.value.length,
@@ -341,6 +393,7 @@ watch(
 		if (dialogOpen && !previouslyOpen) {
 			selectedUser.value = resolveDefaultCashierUser(cashier);
 			cashierPin.value = "";
+			confirmPin.value = "";
 			pinError.value = "";
 			showPin.value = false;
 			return;
@@ -355,6 +408,7 @@ watch(
 		}
 		if (!dialogOpen) {
 			cashierPin.value = "";
+			confirmPin.value = "";
 			pinError.value = "";
 			showPin.value = false;
 		}
@@ -365,9 +419,24 @@ watch(
 const selectedCashier = computed(
 	() => terminalEmployees.value.find((employee) => employee.user === selectedUser.value) || null,
 );
+const isFirstPin = computed(
+	() => selectedCashier.value?.pin_length === 0 && selectedUser.value === window.frappe?.session?.user,
+);
+const needsSupervisor = computed(() => selectedCashier.value?.pin_length === 0 && !isFirstPin.value);
+const pinHelp = computed(() => {
+	if (isFirstPin.value) return __("Choose a PIN of 4 to 8 digits and confirm it to unlock this terminal.");
+	if (needsSupervisor.value) return __("This cashier has no PIN. Ask a POS supervisor for help.");
+	if (isOffline()) return __("Enter the cashier PIN prepared for offline access on this terminal.");
+	return __("Enter the selected cashier's PIN to continue.");
+});
 
 const canSubmit = computed(
-	() => Boolean(selectedCashier.value?.user) && Boolean(cashierPin.value.trim()) && !isSubmitting.value,
+	() =>
+		Boolean(selectedCashier.value?.user) &&
+		!needsSupervisor.value &&
+		Boolean(cashierPin.value.trim()) &&
+		!isSubmitting.value &&
+		!invoiceStore.exchangeSession,
 );
 
 const normalizeErrorMessage = (error) =>
@@ -376,12 +445,14 @@ const normalizeErrorMessage = (error) =>
 const selectEmployee = (user) => {
 	selectedUser.value = user;
 	cashierPin.value = "";
+	confirmPin.value = "";
 	pinError.value = "";
 };
 
 const retryCashierLoad = () => {
 	selectedUser.value = "";
 	cashierPin.value = "";
+	confirmPin.value = "";
 	pinError.value = "";
 	const profileName = employeeStore.terminalEmployeesProfile || posProfileName.value;
 	if (profileName) {
@@ -397,6 +468,11 @@ const handleSwitchDialog = (value) => {
 };
 
 const verifySelection = async () => {
+	if (invoiceStore.exchangeSession) {
+		pinError.value = __("Complete or cancel the active exchange before changing cashier.");
+		return null;
+	}
+	if (isSubmitting.value || needsSupervisor.value) return null;
 	if (!selectedCashier.value) {
 		pinError.value = __("Select a cashier first.");
 		return null;
@@ -405,26 +481,85 @@ const verifySelection = async () => {
 		pinError.value = __("Enter the cashier PIN to continue.");
 		return null;
 	}
+	if (isFirstPin.value) {
+		if (!/^[0-9]{4,8}$/.test(cashierPin.value)) {
+			pinError.value = __("PIN must be 4 to 8 digits.");
+			return null;
+		}
+		if (cashierPin.value !== confirmPin.value) {
+			pinError.value = __("PIN confirmation does not match.");
+			return null;
+		}
+	}
 
 	isSubmitting.value = true;
 	pinError.value = "";
+	const creatingPin = isFirstPin.value;
+	const cashier = selectedCashier.value;
+	const pin = cashierPin.value.trim();
 
 	try {
+		if (
+			selectedUser.value !== currentCashier.value?.user &&
+			!window.dispatchEvent(new CustomEvent("posa:before-cashier-switch", { cancelable: true }))
+		) {
+			throw new Error(
+				__(
+					"The outgoing cart could not be saved. Resolve the storage error before changing cashier.",
+				),
+			);
+		}
+		if (isOffline()) {
+			if (creatingPin) throw new Error(__("Connect to the server to create your first PIN."));
+			const cashier = await unlockOfflineCashier(
+				posProfileName.value,
+				selectedCashier.value.user,
+				cashierPin.value.trim(),
+			);
+			if (currentCashier.value?.user && uiStore.posOpeningShift?.name) await saveHandover(cashier.user);
+			employeeStore.applyOfflineCashier(cashier);
+			return null;
+		}
 		const response = await window.frappe.call({
-			method: "posawesome.posawesome.api.employees.verify_terminal_employee_pin",
+			method: creatingPin
+				? "posawesome.posawesome.api.employees.save_cashier_pin"
+				: "posawesome.posawesome.api.employees.verify_terminal_employee_pin",
 			args: {
 				pos_profile: posProfileName.value,
-				user: selectedCashier.value.user,
-				pin: cashierPin.value.trim(),
+				user: cashier.user,
+				...(creatingPin ? { new_pin: pin } : { pin }),
 			},
 		});
 		const verifiedCashier = {
-			...selectedCashier.value,
+			...cashier,
 			...(response?.message || {}),
 		};
 		const terminalState = verifiedCashier.terminal_state;
 		if (terminalState?.locked !== false || terminalState?.active_cashier !== verifiedCashier.user) {
 			throw new Error(__("The server did not confirm the active terminal cashier."));
+		}
+		if (creatingPin) {
+			verifiedCashier.pin_length = pin.length;
+			employeeStore.setTerminalEmployees(
+				terminalEmployees.value.map((employee) =>
+					employee.user === cashier.user ? { ...employee, pin_length: pin.length } : employee,
+				),
+			);
+		}
+		if (currentCashier.value?.user && uiStore.posOpeningShift?.name)
+			await saveHandover(verifiedCashier.user);
+		if (loadOfflineCashiers(posProfileName.value).some((row) => row.user === verifiedCashier.user)) {
+			try {
+				verifiedCashier.offlineToken = (
+					await unlockOfflineCashier(
+						posProfileName.value,
+						verifiedCashier.user,
+						pin,
+					)
+				).token;
+			} catch (error) {
+				console.warn("Offline cashier access is not ready", error);
+			}
 		}
 		return verifiedCashier;
 	} catch (error) {
@@ -435,12 +570,34 @@ const verifySelection = async () => {
 	}
 };
 
+async function saveHandover(nextCashier) {
+	try {
+		await recordCashierHandover(
+			{
+				cashier: currentCashier.value?.user || "",
+				profile: posProfileName.value,
+				company: uiStore.posProfile?.company || "",
+				opening: uiStore.posOpeningShift?.name || "",
+			},
+			nextCashier,
+			uiStore.posProfile,
+		);
+	} catch (error) {
+		console.error("Unable to persist cashier handover", error);
+		toastStore.show({
+			title: __("Cashier verified, but the device handover log could not be saved."),
+			color: "warning",
+		});
+	}
+}
+
 const submitSwitch = async () => {
 	const verifiedCashier = await verifySelection();
 	if (!verifiedCashier) {
 		return;
 	}
 	employeeStore.applyVerifiedCashier(verifiedCashier);
+	employeeStore.offlineCashierToken = verifiedCashier.offlineToken || "";
 	employeeStore.closeEmployeeSwitch();
 	cashierPin.value = "";
 };
@@ -451,10 +608,12 @@ const submitUnlock = async () => {
 		return;
 	}
 	employeeStore.unlockTerminal(verifiedCashier);
+	employeeStore.offlineCashierToken = verifiedCashier.offlineToken || "";
 	cashierPin.value = "";
 };
 
 watch(cashierPin, (value) => {
+	if (isFirstPin.value) return;
 	const normalizedPin = String(value || "")
 		.replace(/\D/g, "")
 		.slice(0, 8);

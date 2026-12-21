@@ -9,13 +9,16 @@ vi.mock("../src/offline/index", () => ({
 	isOffline: vi.fn(() => false),
 	persistInvoiceIntentJournal: vi.fn(() => "test-request-id"),
 	removeInvoiceOutboxEntry: vi.fn(async () => 1),
+	acknowledgeInvoiceOutbox: vi.fn(async () => undefined),
 	saveOfflineInvoice: vi.fn(),
 	updateLocalStock: vi.fn(),
 }));
+vi.mock("../src/posapp/services/offlineReadiness", () => ({ readOfflineReadiness: vi.fn(async () => ({ blocked: false, warnings: [] })) }));
 
 vi.mock("../src/posapp/services/invoiceService", () => ({
 	default: {
 		submitInvoice: vi.fn(),
+		submitExchange: vi.fn(),
 	},
 }));
 
@@ -166,10 +169,34 @@ describe("usePaymentSubmission", () => {
 		});
 
 		await expect(validateSubmission(true)).resolves.toBe(true);
+		expect(requestBelowCostOverride).toHaveBeenCalledOnce();
 		expect(invoiceDoc.value.posa_below_cost_override).toBe(1);
 		expect(invoiceDoc.value.posa_below_cost_override_reason).toBe(
 			"Approved clearance",
 		);
+	});
+
+	it.each([
+		{ approved: false },
+		{ approved: true, reason: "   " },
+	])("rejects a pending below-cost draft without approval and a reason: %j", async (approval) => {
+		const invoiceDoc = ref<any>({
+			docstatus: 0,
+			items: [{ item_code: "LOW", qty: 1, rate: 9, trade_price: 10 }],
+			payments: [{ mode_of_payment: "Cash", amount: 9, type: "Cash" }],
+			grand_total: 9,
+		});
+		const { validateSubmission } = usePaymentSubmission({
+			invoiceDoc,
+			posProfile: ref({ posa_below_cost_action: "POS Supervisor Override" }),
+			stockSettings: ref({}),
+			invoiceType: ref("Invoice"),
+			formatFloat: (value) => Number(value || 0),
+			requestBelowCostOverride: vi.fn().mockResolvedValue(approval),
+		});
+
+		await expect(validateSubmission(true)).rejects.toThrow(/requires a POS supervisor override/);
+		expect(invoiceDoc.value.posa_below_cost_override).toBeUndefined();
 	});
 
 	it("defers print and schedules background wait when invoice submission is queued", async () => {
@@ -512,6 +539,258 @@ describe("usePaymentSubmission", () => {
 		);
 	});
 
+	it("submits both exchange documents and reports an even exchange", async () => {
+		const invoiceService = (
+			await import("../src/posapp/services/invoiceService")
+		).default;
+		(invoiceService.submitExchange as any).mockResolvedValue({
+			name: "ACC-SINV-REPLACEMENT",
+			doctype: "Sales Invoice",
+			docstatus: 1,
+			return_invoice: "ACC-SINV-RETURN",
+			replacement_invoice: "ACC-SINV-REPLACEMENT",
+			return_invoice_doc: { items: [{ item_code: "OLD", qty: -1 }] },
+			exchange_summary: {
+				return_total: 50,
+				sale_total: 50,
+				difference_amount: 0,
+				settlement_type: "Even Exchange",
+			},
+		});
+
+		const invoiceDoc = ref<any>({
+			name: "ACC-SINV-DRAFT",
+			doctype: "Sales Invoice",
+			currency: "PKR",
+			customer: "CUST-0001",
+			is_return: 0,
+			items: [{ item_code: "NEW", qty: 1 }],
+			payments: [{ mode_of_payment: "Cash", amount: 0, type: "Cash" }],
+			rounded_total: 50,
+			grand_total: 50,
+			posa_exchange_credit: 50,
+		});
+		const exchangeSession = ref({
+			stage: "sale",
+			clientRequestId: "exchange-request-1",
+			returnTotal: 50,
+			returnDoc: {
+				name: "ACC-SINV-RETURN-DRAFT",
+				is_return: 1,
+				return_against: "ACC-SINV-ORIGINAL",
+				customer: "CUST-0001",
+				items: [{ item_code: "OLD", qty: -1 }],
+			},
+		});
+		const toastShow = vi.fn();
+
+		const { submitInvoice } = usePaymentSubmission({
+			invoiceDoc,
+			posProfile: ref({
+				name: "Main POS",
+				posa_allow_submissions_in_background_job: 0,
+				create_pos_invoice_instead_of_sales_invoice: 0,
+			}),
+			stockSettings: ref({}),
+			invoiceType: ref("Invoice"),
+			formatFloat: (value) => Number(value || 0),
+			exchangeSession,
+			stores: {
+				toastStore: { show: toastShow },
+				uiStore: {
+					setLastInvoice: vi.fn(),
+					setLastStockAdjustment: vi.fn(),
+				},
+				customersStore: { setSelectedCustomer: vi.fn() },
+				invoiceStore: {
+					invoiceDoc: invoiceDoc.value,
+					mergeInvoiceDoc: vi.fn(),
+				},
+			},
+			isCashback: ref(false),
+			paidChange: ref(0),
+			creditChange: ref(0),
+			redeemedCustomerCredit: ref(0),
+			customerCreditDict: ref([]),
+			diff_payment: ref(0),
+		});
+
+		await submitInvoice(false, { onFinishNavigation: vi.fn() });
+
+		expect(invoiceService.submitExchange).toHaveBeenCalledWith(
+			expect.any(Object),
+			expect.objectContaining({ posa_exchange_credit: 50 }),
+			exchangeSession.value.returnDoc,
+			expect.objectContaining({ name: "Main POS" }),
+			"exchange-request-1",
+		);
+		expect(toastShow).toHaveBeenCalledWith(
+			expect.objectContaining({
+				title: "Item exchange completed",
+				summary:
+					"Return ACC-SINV-RETURN and replacement ACC-SINV-REPLACEMENT submitted",
+				detail: "Even exchange - no payment collected",
+				color: "success",
+			}),
+		);
+	});
+
+	it("blocks an exchange from being saved as a standalone offline invoice", async () => {
+		const offlineModule = await import("../src/offline/index");
+		const invoiceService = (
+			await import("../src/posapp/services/invoiceService")
+		).default;
+		(offlineModule.isOffline as any).mockReturnValue(true);
+
+		const invoiceDoc = ref<any>({
+			name: "ACC-SINV-EXCHANGE-OFFLINE",
+			doctype: "Sales Invoice",
+			company: "Test Company",
+			currency: "PKR",
+			customer: "CUST-0001",
+			is_return: 0,
+			items: [{ item_code: "NEW", qty: 1 }],
+			payments: [{ mode_of_payment: "Cash", amount: 50, type: "Cash" }],
+			rounded_total: 100,
+			grand_total: 100,
+			posa_exchange_credit: 50,
+		});
+		const exchangeSession = ref({
+			stage: "sale",
+			clientRequestId: "exchange-offline-1",
+			returnTotal: 50,
+			returnDoc: {
+				is_return: 1,
+				return_against: "ACC-SINV-ORIGINAL",
+				customer: "CUST-0001",
+				items: [{ item_code: "OLD", qty: -1 }],
+			},
+		});
+		const onFinishNavigation = vi.fn();
+
+		const { submitInvoice } = usePaymentSubmission({
+			invoiceDoc,
+			posProfile: ref({
+				name: "Main POS",
+				company: "Test Company",
+				currency: "PKR",
+				customer: "Default Customer",
+				posa_allow_submissions_in_background_job: 1,
+				create_pos_invoice_instead_of_sales_invoice: 0,
+			}),
+			stockSettings: ref({}),
+			invoiceType: ref("Invoice"),
+			formatFloat: (value) => Number(value || 0),
+			exchangeSession,
+			stores: {
+				toastStore: { show: vi.fn() },
+				syncStore: { updatePendingCount: vi.fn() },
+				uiStore: {
+					setLastInvoice: vi.fn(),
+					setLastStockAdjustment: vi.fn(),
+				},
+				customersStore: { setSelectedCustomer: vi.fn() },
+				invoiceStore: { invoiceDoc: invoiceDoc.value },
+			},
+			isCashback: ref(false),
+			paidChange: ref(0),
+			creditChange: ref(0),
+			redeemedCustomerCredit: ref(0),
+			customerCreditDict: ref([]),
+			diff_payment: ref(0),
+		});
+
+		await expect(
+			submitInvoice(false, { onFinishNavigation }),
+		).rejects.toThrow("Item exchanges require an online connection");
+
+		expect(offlineModule.saveOfflineInvoice).not.toHaveBeenCalled();
+		expect(invoiceService.submitExchange).not.toHaveBeenCalled();
+		expect(onFinishNavigation).not.toHaveBeenCalled();
+		(offlineModule.isOffline as any).mockReturnValue(false);
+	});
+
+	it("preserves the exchange session after a synchronous submission failure", async () => {
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => undefined);
+		const invoiceService = (
+			await import("../src/posapp/services/invoiceService")
+		).default;
+		(invoiceService.submitExchange as any).mockRejectedValueOnce(
+			new Error("Exchange validation failed"),
+		);
+
+		const invoiceDoc = ref<any>({
+			name: "ACC-SINV-EXCHANGE-FAILED",
+			doctype: "Sales Invoice",
+			company: "Test Company",
+			currency: "PKR",
+			customer: "CUST-0001",
+			is_return: 0,
+			items: [{ item_code: "NEW", qty: 1 }],
+			payments: [{ mode_of_payment: "Cash", amount: 50, type: "Cash" }],
+			rounded_total: 100,
+			grand_total: 100,
+			posa_exchange_credit: 50,
+		});
+		const exchangeSession = ref({
+			stage: "sale",
+			clientRequestId: "exchange-failed-1",
+			returnTotal: 50,
+			returnDoc: {
+				is_return: 1,
+				return_against: "ACC-SINV-ORIGINAL",
+				customer: "CUST-0001",
+				items: [{ item_code: "OLD", qty: -1 }],
+			},
+		});
+		const onFinishNavigation = vi.fn();
+		const onScheduleBackgroundCheck = vi.fn();
+
+		const { submitInvoice } = usePaymentSubmission({
+			invoiceDoc,
+			posProfile: ref({
+				name: "Main POS",
+				company: "Test Company",
+				currency: "PKR",
+				posa_allow_submissions_in_background_job: 1,
+				create_pos_invoice_instead_of_sales_invoice: 0,
+			}),
+			stockSettings: ref({}),
+			invoiceType: ref("Invoice"),
+			formatFloat: (value) => Number(value || 0),
+			exchangeSession,
+			stores: {
+				toastStore: { show: vi.fn() },
+				uiStore: {
+					setLastInvoice: vi.fn(),
+					setLastStockAdjustment: vi.fn(),
+				},
+				customersStore: { setSelectedCustomer: vi.fn() },
+				invoiceStore: { invoiceDoc: invoiceDoc.value },
+			},
+			isCashback: ref(false),
+			paidChange: ref(0),
+			creditChange: ref(0),
+			redeemedCustomerCredit: ref(0),
+			customerCreditDict: ref([]),
+			diff_payment: ref(0),
+		});
+
+		await expect(
+			submitInvoice(false, {
+				onFinishNavigation,
+				onScheduleBackgroundCheck,
+			}),
+		).rejects.toThrow("Exchange validation failed");
+
+		expect(onFinishNavigation).not.toHaveBeenCalled();
+		expect(onScheduleBackgroundCheck).not.toHaveBeenCalled();
+		expect(exchangeSession.value.clientRequestId).toBe("exchange-failed-1");
+		consoleError.mockRestore();
+	});
+
 	it("includes gift card redemptions in the submit payload", async () => {
 		const invoiceService = (
 			await import("../src/posapp/services/invoiceService")
@@ -785,10 +1064,12 @@ describe("usePaymentSubmission", () => {
 			onFinishNavigation: vi.fn(),
 		});
 
-		const firstData = (invoiceService.submitInvoice as any).mock.calls[0][0];
+		const firstData = (invoiceService.submitInvoice as any).mock
+			.calls[0][0];
 		const firstSubmittedDoc = (invoiceService.submitInvoice as any).mock
 			.calls[0][1];
-		const secondData = (invoiceService.submitInvoice as any).mock.calls[1][0];
+		const secondData = (invoiceService.submitInvoice as any).mock
+			.calls[1][0];
 		const secondSubmittedDoc = (invoiceService.submitInvoice as any).mock
 			.calls[1][1];
 
@@ -813,17 +1094,21 @@ describe("usePaymentSubmission", () => {
 				client_request_id: firstSubmittedDoc.posa_client_request_id,
 			}),
 		);
-		expect(offlineModule.enqueueInvoiceOutboxEntry).toHaveBeenCalledTimes(2);
+		expect(offlineModule.enqueueInvoiceOutboxEntry).toHaveBeenCalledTimes(
+			2,
+		);
 		expect(offlineModule.enqueueInvoiceOutboxEntry).toHaveBeenNthCalledWith(
 			1,
 			expect.objectContaining({
 				invoice: expect.objectContaining({
-					posa_client_request_id: firstSubmittedDoc.posa_client_request_id,
+					posa_client_request_id:
+						firstSubmittedDoc.posa_client_request_id,
 				}),
 			}),
 		);
-		expect(offlineModule.removeInvoiceOutboxEntry).toHaveBeenCalledWith(
+		expect(offlineModule.acknowledgeInvoiceOutbox).toHaveBeenCalledWith(
 			firstSubmittedDoc.posa_client_request_id,
+			expect.objectContaining({ docstatus: 1 }),
 		);
 		consoleError.mockRestore();
 	});
@@ -1220,9 +1505,47 @@ describe("usePaymentSubmission", () => {
 		);
 	});
 
+	it("requires online PIN verification after an offline cashier switch", async () => {
+		const invoiceService = (await import("../src/posapp/services/invoiceService")).default;
+		const requestTerminalUnlock = vi.fn(async () => false);
+		const { submitInvoice } = usePaymentSubmission({
+			invoiceDoc: ref({ items: [{ item_code: "ITEM-1", qty: 1 }], payments: [], grand_total: 10 }),
+			posProfile: ref({ name: "Main POS" }), stockSettings: ref({}), invoiceType: ref("Invoice"),
+			formatFloat: (value) => Number(value || 0),
+			stores: { employeeStore: { cashierVerifiedOffline: true, requestTerminalUnlock } },
+		});
+		expect(await submitInvoice(false)).toEqual({ cancelled: true, reason: "terminal_locked" });
+		expect(requestTerminalUnlock).toHaveBeenCalledOnce();
+		expect(invoiceService.submitInvoice).not.toHaveBeenCalled();
+	});
+
+	it("enforces stale-cache policy and the profile's offline credit restriction", async () => {
+		const offline = await import("../src/offline/index");
+		const readiness = await import("../src/posapp/services/offlineReadiness");
+		vi.mocked(offline.isOffline).mockReturnValue(true);
+		const options: any = { invoiceDoc: ref({ doctype: "Sales Invoice", customer: "CUST", items: [{ item_code: "A", qty: 1 }], payments: [], grand_total: 100 }), posProfile: ref({ name: "Main POS" }), stockSettings: ref({}), invoiceType: ref("Invoice"), formatFloat: (value: any) => Number(value || 0), redeemedCustomerCredit: ref(50) };
+		try {
+			await expect(usePaymentSubmission(options).submitInvoice(false)).rejects.toThrow("Customer credit redemption is disabled offline");
+			options.redeemedCustomerCredit.value = 0;
+			vi.mocked(readiness.readOfflineReadiness).mockResolvedValueOnce({ blocked: true, warnings: ["Stale prices are blocked"] } as any);
+			await expect(usePaymentSubmission(options).submitInvoice(false)).rejects.toThrow("Stale prices are blocked");
+			expect(offline.saveOfflineInvoice).not.toHaveBeenCalled();
+		} finally { vi.mocked(offline.isOffline).mockReturnValue(false); }
+	});
+
 	it("normalizes loyalty redemption fields before saving an offline invoice", async () => {
 		const offlineModule = await import("../src/offline/index");
 		(offlineModule.isOffline as any).mockReturnValue(true);
+		(globalThis as any).frappe.session = { user: "terminal@example.com" };
+		const cashierToken = `${Buffer.from(
+			JSON.stringify({
+				cashier: "backup@example.com",
+				pos_profile: "Main POS",
+				session_user: "terminal@example.com",
+				issued_at: Date.now() / 1000 - 60,
+				expires_at: Date.now() / 1000 + 3600,
+			}),
+		).toString("base64url")}.test-signature`;
 
 		const invoiceDoc = ref<any>({
 			name: "ACC-SINV-LOYALTY-OFFLINE",
@@ -1256,6 +1579,11 @@ describe("usePaymentSubmission", () => {
 			invoiceType: ref("Invoice"),
 			formatFloat: (value) => Number(value || 0),
 			stores: {
+				employeeStore: {
+					isLocked: false,
+					offlineCashierToken: cashierToken,
+					currentCashier: { user: "backup@example.com" },
+				},
 				toastStore: { show: vi.fn() },
 				syncStore: { updatePendingCount: vi.fn() },
 				uiStore: {
@@ -1290,6 +1618,9 @@ describe("usePaymentSubmission", () => {
 					redeem_loyalty_points: 1,
 					loyalty_points: 4,
 					loyalty_program: "Retail Loyalty",
+					_posa_offline_cashier_token: cashierToken,
+					set_posting_time: 1,
+					posting_time: expect.stringMatching(/^\d{2}:\d{2}:\d{2}$/),
 				}),
 			}),
 		);
@@ -1779,19 +2110,17 @@ describe("usePaymentSubmission", () => {
 			await import("../src/posapp/services/invoiceService")
 		).default;
 		(invoiceService.submitInvoice as any)
-			.mockResolvedValueOnce(
-				{
-					ok: false,
-					data: null,
-					error: {
-						code: "TERMINAL_LOCKED",
-						message: "This POS terminal is locked.",
-						retryable: false,
-					},
-					requestId: "terminal-locked-1",
-					serverTime: null,
+			.mockResolvedValueOnce({
+				ok: false,
+				data: null,
+				error: {
+					code: "TERMINAL_LOCKED",
+					message: "This POS terminal is locked.",
+					retryable: false,
 				},
-			)
+				requestId: "terminal-locked-1",
+				serverTime: null,
+			})
 			.mockResolvedValueOnce({
 				name: "ACC-SINV-UNLOCKED",
 				doctype: "Sales Invoice",
@@ -1824,7 +2153,9 @@ describe("usePaymentSubmission", () => {
 			diff_payment: ref(0),
 		});
 
-		await expect(submitInvoice(false)).resolves.toMatchObject({ success: true });
+		await expect(submitInvoice(false)).resolves.toMatchObject({
+			success: true,
+		});
 		expect(requestTerminalUnlock).toHaveBeenCalledOnce();
 		expect(invoiceService.submitInvoice).toHaveBeenCalledTimes(2);
 		expect((invoiceService.submitInvoice as any).mock.calls[1][0]).toBe(
@@ -1839,19 +2170,17 @@ describe("usePaymentSubmission", () => {
 		const invoiceService = (
 			await import("../src/posapp/services/invoiceService")
 		).default;
-		(invoiceService.submitInvoice as any).mockResolvedValueOnce(
-			{
-				ok: false,
-				data: null,
-				error: {
-					code: "TERMINAL_LOCKED",
-					message: "This POS terminal is locked.",
-					retryable: false,
-				},
-				requestId: "terminal-locked-cancelled",
-				serverTime: null,
+		(invoiceService.submitInvoice as any).mockResolvedValueOnce({
+			ok: false,
+			data: null,
+			error: {
+				code: "TERMINAL_LOCKED",
+				message: "This POS terminal is locked.",
+				retryable: false,
 			},
-		);
+			requestId: "terminal-locked-cancelled",
+			serverTime: null,
+		});
 		const invoiceDoc = ref<any>({
 			name: "ACC-SINV-CANCELLED",
 			doctype: "Sales Invoice",

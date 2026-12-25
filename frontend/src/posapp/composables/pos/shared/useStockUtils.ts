@@ -102,6 +102,26 @@ export function useStockUtils() {
 			? oldBasePriceListRaw
 			: oldBaseRate;
 
+		const currentDiscountPct = Number(item.discount_percentage) || 0;
+		// A discount the cashier typed stays on the line and applies to the new UOM's price.
+		const cashierDiscountPct =
+			!item.posa_offer_applied &&
+			item._manual_rate_set === true &&
+			item._manual_rate_set_from_uom !== true &&
+			currentDiscountPct > 0
+				? Math.min(currentDiscountPct, 100)
+				: 0;
+		const applyCashierDiscount = (basePrice: number) => {
+			const discount = context.flt(
+				(basePrice * cashierDiscountPct) / 100,
+				context.currency_precision,
+			);
+			return {
+				discount,
+				rate: context.flt(basePrice - discount, context.currency_precision),
+			};
+		};
+
 		// Keep a stock-unit baseline so repeated UOM switches always recalculate
 		// from a stable source, even after a UOM-specific rate was applied.
 		const isInvalidBase = (val: any) =>
@@ -110,11 +130,16 @@ export function useStockUtils() {
 			!Number.isFinite(Number.parseFloat(String(val))) ||
 			Number.parseFloat(String(val)) === 0;
 
-		if (isInvalidBase(item.original_base_rate) && oldBaseRate !== 0) {
+		// The baseline must be undiscounted, or the discount would be baked into later prices.
+		const baselineRate =
+			!item.posa_offer_applied && currentDiscountPct > 0 && oldBasePriceListRate > 0
+				? oldBasePriceListRate
+				: oldBaseRate;
+		if (isInvalidBase(item.original_base_rate) && baselineRate !== 0) {
 			item.original_base_rate =
 				old_conversion_factor !== 0
-					? oldBaseRate / old_conversion_factor
-					: oldBaseRate;
+					? baselineRate / old_conversion_factor
+					: baselineRate;
 		}
 		if (
 			isInvalidBase(item.original_base_price_list_rate) &&
@@ -224,7 +249,7 @@ export function useStockUtils() {
 
 		if (uomRate !== null) {
 			item._manual_rate_set = true;
-			item._manual_rate_set_from_uom = true;
+			item._manual_rate_set_from_uom = cashierDiscountPct === 0;
 
 			// Determine if we need to convert from Price List Currency to Company Currency
 			const conversionFactor = getPlcConversionRate(context);
@@ -233,6 +258,10 @@ export function useStockUtils() {
 			let base_price = uomRate * conversionFactor;
 			let base_rate = uomRate * conversionFactor;
 			let base_discount = 0;
+
+			if (cashierDiscountPct > 0) {
+				({ discount: base_discount, rate: base_rate } = applyCashierDiscount(base_price));
+			}
 
 			// Reapply offer if present
 			if (item.posa_offer_applied) {
@@ -330,11 +359,11 @@ export function useStockUtils() {
 		// revert the displayed rate back to the single-unit price.
 		const shouldPreserveManualRate =
 			value !== item.stock_uom || item.conversion_factor !== 1;
-		item._manual_rate_set = shouldPreserveManualRate;
-		item._manual_rate_set_from_uom = shouldPreserveManualRate;
+		item._manual_rate_set = shouldPreserveManualRate || cashierDiscountPct > 0;
+		item._manual_rate_set_from_uom = shouldPreserveManualRate && cashierDiscountPct === 0;
 
-		// Reset discount if not offer
-		if (!item.posa_offer_applied) {
+		// Reset discount if it came from neither an offer nor the cashier
+		if (!item.posa_offer_applied && cashierDiscountPct === 0) {
 			item.discount_amount = 0;
 			item.discount_percentage = 0;
 		}
@@ -464,6 +493,13 @@ export function useStockUtils() {
 				item.base_rate = originalBaseRate * item.conversion_factor;
 				item.base_price_list_rate =
 					originalBasePriceListRate * item.conversion_factor;
+			}
+
+			if (cashierDiscountPct > 0) {
+				const discounted = applyCashierDiscount(item.base_price_list_rate);
+				item.base_rate = discounted.rate;
+				item.base_discount_amount = discounted.discount;
+				item.discount_amount = toSelectedCurrency(context, discounted.discount);
 			}
 
 			item.rate = toSelectedCurrency(context, item.base_rate);

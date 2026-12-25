@@ -274,6 +274,15 @@ export function useDiscounts() {
 		return true;
 	};
 
+	/** Tells the cashier that the profile ceiling replaced the discount they entered. */
+	const notifyDiscountLimited = (maxDiscount: number) => {
+		toastStore.show({
+			title: __("Discount limited by POS Profile"),
+			detail: __("The maximum discount allowed is") + " " + maxDiscount + "%",
+			color: "warning",
+		});
+	};
+
 	/**
 	 * Recalculates `context.additional_discount` (the transaction-level discount amount)
 	 * from `context.additional_discount_percentage`.
@@ -324,15 +333,7 @@ export function useDiscounts() {
 		if (maxDiscount > 0 && Math.abs(value) > maxDiscount) {
 			value = value < 0 ? -maxDiscount : maxDiscount;
 			context.additional_discount_percentage = value;
-			toastStore.show({
-				title: __("Discount limited by POS Profile"),
-				detail:
-					__("The maximum discount allowed is") +
-					" " +
-					maxDiscount +
-					"%",
-				color: "warning",
-			});
+			notifyDiscountLimited(maxDiscount);
 		}
 
 		// Calculate discount amount based on percentage
@@ -397,6 +398,9 @@ export function useDiscounts() {
 	 *   2. Converts to `discount_amount`.
 	 *   3. Derives `base_rate` = `base_price_list_rate − base_discount_amount`, then converts to `rate`.
 	 *
+	 * Both discount fields are clamped to `pos_profile.posa_max_discount_allowed` when it is
+	 * above zero, and a warning toast is shown.
+	 *
 	 * **Common guards applied after the switch:**
 	 * - Negative input values are rejected (set to 0) with a toast.
 	 * - If the computed `rate` would go below zero, all fields are set to represent 100 % discount.
@@ -451,6 +455,9 @@ export function useDiscounts() {
 					? toSelectedCurrency(context, basePriceListRate)
 					: item.price_list_rate;
 
+			// The profile ceiling also covers cashier-entered line discounts. Zero means no limit.
+			const maxItemDiscount = flt(context.pos_profile?.posa_max_discount_allowed);
+
 			// Field-wise calculations
 			switch (fieldId) {
 				case "rate":
@@ -478,6 +485,17 @@ export function useDiscounts() {
 
 				case "discount_amount":
 					newValue = Math.min(newValue, item.price_list_rate);
+					if (
+						maxItemDiscount > 0 &&
+						newValue >
+							(converted_price_list_rate * maxItemDiscount) / 100 + 0.000001
+					) {
+						newValue = context.flt(
+							(converted_price_list_rate * maxItemDiscount) / 100,
+							context.currency_precision,
+						);
+						notifyDiscountLimited(maxItemDiscount);
+					}
 					item.discount_amount = newValue;
 
 					item.base_discount_amount = toBaseCurrency(
@@ -505,6 +523,10 @@ export function useDiscounts() {
 
 				case "discount_percentage":
 					newValue = Math.min(newValue, 100);
+					if (maxItemDiscount > 0 && newValue > maxItemDiscount) {
+						newValue = maxItemDiscount;
+						notifyDiscountLimited(maxItemDiscount);
+					}
 					item.discount_percentage = context.flt(
 						newValue,
 						context.float_precision,

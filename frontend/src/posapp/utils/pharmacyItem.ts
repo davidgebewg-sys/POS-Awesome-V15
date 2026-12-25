@@ -147,6 +147,31 @@ export function projectPieceStock(
 	return { qty, uom: PIECE_UOM, looseQty, looseUom: UNIT_UOM };
 }
 
+const PLURAL_UOMS: Record<string, string> = {
+	[PIECE_UOM]: "Pieces",
+	[UNIT_UOM]: "Units/Tabs",
+};
+
+/** What to show for a stock figure: pieces, then loose units; never "0 Piece and 8". */
+export function pieceStockParts(stock: PieceStockProjection) {
+	const { qty, uom, looseQty, looseUom } = stock;
+	const parts: { qty: number; uom: string }[] = [];
+	if (qty || !looseQty) parts.push({ qty, uom });
+	if (looseQty) parts.push({ qty: looseQty, uom: looseUom });
+	return parts.map((part) => ({
+		qty: part.qty,
+		uom: part.qty > 1 ? PLURAL_UOMS[part.uom] || part.uom : part.uom,
+	}));
+}
+
+/** "in": at least one piece, "loose": less than a piece, "none": nothing to sell. */
+export function pieceStockLevel(
+	stock: PieceStockProjection,
+): "in" | "loose" | "none" {
+	if (stock.qty <= 0 && stock.looseQty <= 0) return "none";
+	return stock.qty >= 1 ? "in" : "loose";
+}
+
 export function pharmacySearchFieldValue(
 	item: Record<string, any>,
 	field: string,

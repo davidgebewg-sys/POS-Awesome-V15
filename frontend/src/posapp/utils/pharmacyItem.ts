@@ -92,6 +92,61 @@ export function projectPackLooseStock(
 	};
 }
 
+export type PieceStockProjection = {
+	/** Whole pieces (or the untouched quantity when it cannot be split). */
+	qty: number;
+	uom: string;
+	/** Loose units left over after the whole pieces; 0 when there are none. */
+	looseQty: number;
+	looseUom: string;
+};
+
+const PIECE_UOM = "Piece";
+const UNIT_UOM = "Unit/Tab";
+const sameUom = (left: unknown, right: string) =>
+	cleanPharmacyText(left).toLowerCase() === right.toLowerCase();
+
+/**
+ * Display-only projection of stock into whole Pieces plus loose Unit/Tab.
+ * Falls back to the stock UOM for negative stock or a missing conversion.
+ */
+export function projectPieceStock(
+	item: Record<string, any>,
+	fallbackUoms: Record<string, any>[] = [],
+): PieceStockProjection {
+	const { availableQty, uom } = projectPackLooseStock(item);
+	const unsplit = { qty: availableQty, uom, looseQty: 0, looseUom: "" };
+	const factorOf = (target: string) => {
+		for (const rows of [item?.item_uoms, fallbackUoms]) {
+			const row = Array.isArray(rows)
+				? rows.find((entry) => sameUom(entry?.uom, target))
+				: null;
+			const factor = Number(row?.conversion_factor);
+			if (Number.isFinite(factor) && factor > 0) return factor;
+		}
+		return 0;
+	};
+
+	let unitsPerPiece = 0;
+	let units = 0;
+	if (sameUom(uom, UNIT_UOM)) {
+		unitsPerPiece = factorOf(PIECE_UOM);
+		units = availableQty;
+	} else if (sameUom(uom, PIECE_UOM) && !Number.isInteger(availableQty)) {
+		const unitFactor = factorOf(UNIT_UOM);
+		unitsPerPiece = unitFactor ? 1 / unitFactor : 0;
+		units = availableQty * unitsPerPiece;
+	}
+	if (availableQty < 0 || unitsPerPiece < 1) return unsplit;
+
+	const qty = Math.floor(units / unitsPerPiece + 1e-6);
+	const looseQty = Math.max(
+		0,
+		Number((units - qty * unitsPerPiece).toFixed(3)),
+	);
+	return { qty, uom: PIECE_UOM, looseQty, looseUom: UNIT_UOM };
+}
+
 export function pharmacySearchFieldValue(
 	item: Record<string, any>,
 	field: string,

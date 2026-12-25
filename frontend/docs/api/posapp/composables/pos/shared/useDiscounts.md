@@ -12,7 +12,7 @@
 
 > **useDiscounts**(): `object`
 
-Defined in: [posapp/composables/pos/shared/useDiscounts.ts:21](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/4c6f7c06d58b0f56e3ce7b52969adf3565fe4184/frontend/src/posapp/composables/pos/shared/useDiscounts.ts#L21)
+Defined in: [posapp/composables/pos/shared/useDiscounts.ts:21](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/1a189a4c140c60f2d35d936569acef1162686eec/frontend/src/posapp/composables/pos/shared/useDiscounts.ts#L21)
 
 #### Returns
 
@@ -108,6 +108,9 @@ falsy, the function returns immediately.
   1. Derives `base_discount_amount` = `base_price_list_rate × pct / 100`.
   2. Converts to `discount_amount`.
   3. Derives `base_rate` = `base_price_list_rate − base_discount_amount`, then converts to `rate`.
+
+Both discount fields are clamped to `pos_profile.posa_max_discount_allowed` when it is
+above zero, and a warning toast is shown.
 
 **Common guards applied after the switch:**
 - Negative input values are rejected (set to 0) with a toast.

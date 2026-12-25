@@ -104,6 +104,56 @@ describe("invoiceShortcuts", () => {
 		expect(event.defaultPrevented).toBe(true);
 	});
 
+	const pressEnter = async (vm: any, target: EventTarget = document.body, init = {}) => {
+		const event = new KeyboardEvent("keydown", {
+			key: "Enter",
+			bubbles: true,
+			cancelable: true,
+			...init,
+		});
+		Object.defineProperty(event, "target", { value: target });
+		await (invoiceShortcuts as any).handleInvoiceShortcut.call(vm, event);
+		return event;
+	};
+
+	it("uses Enter to focus the Counter Grid search when nothing has focus", async () => {
+		const vm = { ...createVm(), isCounterGridPresentation: true };
+		const event = await pressEnter(vm);
+		expect(vm.focusItemSearchField).toHaveBeenCalledTimes(1);
+		// Scanners send Enter as a suffix, so later listeners must still see it.
+		expect(event.defaultPrevented).toBe(false);
+	});
+
+	it("leaves Enter alone in controls, dialogs, payment and other layouts", async () => {
+		const counter = () => ({ ...createVm(), isCounterGridPresentation: true });
+		const cases: Array<[any, EventTarget?, object?]> = [
+			[counter(), document.createElement("input")],
+			[counter(), document.createElement("button")],
+			[counter(), document.createElement("div")],
+			[counter(), undefined, { ctrlKey: true }],
+			[counter(), undefined, { repeat: true }],
+			[createVm()],
+		];
+		const paying = counter();
+		(paying.uiStore as any).activeView = "payment";
+		cases.push([paying]);
+		const dialog = counter();
+		(dialog.uiStore as any).paymentDialogOpen = true;
+		cases.push([dialog]);
+		for (const [vm, target, init] of cases) {
+			await pressEnter(vm, target, init);
+			expect(vm.focusItemSearchField).not.toHaveBeenCalled();
+		}
+		const overlay = document.createElement("div");
+		overlay.className = "v-overlay__content";
+		overlay.getBoundingClientRect = () => ({ width: 10, height: 10 }) as DOMRect;
+		document.body.append(overlay);
+		const vm = counter();
+		await pressEnter(vm);
+		overlay.remove();
+		expect(vm.focusItemSearchField).not.toHaveBeenCalled();
+	});
+
 	it("routes Alt+3 through the Counter Grid item modal", async () => {
 		const vm = { ...createVm(), isCounterGridPresentation: true };
 		const event = createAltEvent("3", "Digit3");

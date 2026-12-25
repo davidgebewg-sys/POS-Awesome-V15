@@ -40,6 +40,7 @@ describe("CounterGridEntryRow", () => {
 		const input = wrapper.get<HTMLInputElement>(
 			'[data-testid="counter-grid-item-entry"]',
 		);
+		expect(wrapper.get("kbd").text()).toBe("Enter");
 		await input.setValue("panadol");
 		expect((wrapper.vm as any).query).toBe("panadol");
 

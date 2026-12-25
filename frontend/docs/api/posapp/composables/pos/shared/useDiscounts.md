@@ -12,7 +12,7 @@
 
 > **useDiscounts**(): `object`
 
-Defined in: [posapp/composables/pos/shared/useDiscounts.ts:21](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/posapp/composables/pos/shared/useDiscounts.ts#L21)
+Defined in: [posapp/composables/pos/shared/useDiscounts.ts:21](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/posapp/composables/pos/shared/useDiscounts.ts#L21)
 
 #### Returns
 

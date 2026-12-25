@@ -12,7 +12,7 @@
 
 > **acknowledgeInvoiceOutbox**(`clientRequestId`, `response`): `Promise`\<`void`\>
 
-Defined in: [offline/invoiceOutbox.ts:262](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L262)
+Defined in: [offline/invoiceOutbox.ts:262](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L262)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [offline/invoiceOutbox.ts:262](https://github.com/davidgebewg-sys/PO
 
 > **assertOfflineDataCanBeCleared**(): `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:1338](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1338)
+Defined in: [offline/db.ts:1338](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1338)
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [offline/db.ts:1338](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **beginItemCatalogGeneration**(`scope`): `Promise`\<\{ `generation`: `string`; `scope`: `string`; \}\>
 
-Defined in: [offline/cache.ts:447](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L447)
+Defined in: [offline/cache.ts:447](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L447)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: [offline/cache.ts:447](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **buildSyncStateStorageKey**(`resourceId`): `string`
 
-Defined in: [offline/sync/syncState.ts:11](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/syncState.ts#L11)
+Defined in: [offline/sync/syncState.ts:11](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/syncState.ts#L11)
 
 #### Parameters
 
@@ -82,7 +82,7 @@ Defined in: [offline/sync/syncState.ts:11](https://github.com/davidgebewg-sys/PO
 
 > **checkDbHealth**(): `Promise`\<`boolean`\>
 
-Defined in: [offline/db.ts:1593](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1593)
+Defined in: [offline/db.ts:1593](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1593)
 
 #### Returns
 
@@ -94,7 +94,7 @@ Defined in: [offline/db.ts:1593](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **claimRetryableQueueEntries**(`entityType`): `Promise`\<[`OfflineQueueEntry`](#offlinequeueentry)[]\>
 
-Defined in: [offline/writeQueue.ts:446](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L446)
+Defined in: [offline/writeQueue.ts:446](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L446)
 
 #### Parameters
 
@@ -112,7 +112,7 @@ Defined in: [offline/writeQueue.ts:446](https://github.com/davidgebewg-sys/POS-A
 
 > **clearAllCache**(): `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:1365](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1365)
+Defined in: [offline/db.ts:1365](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1365)
 
 #### Returns
 
@@ -124,7 +124,7 @@ Defined in: [offline/db.ts:1365](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **clearCoupons**(): `void`
 
-Defined in: [offline/cache.ts:1945](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1945)
+Defined in: [offline/cache.ts:1945](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1945)
 
 #### Returns
 
@@ -136,7 +136,7 @@ Defined in: [offline/cache.ts:1945](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **clearCustomerBalanceCache**(): `void`
 
-Defined in: [offline/customers.ts:485](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L485)
+Defined in: [offline/customers.ts:485](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L485)
 
 #### Returns
 
@@ -148,7 +148,7 @@ Defined in: [offline/customers.ts:485](https://github.com/davidgebewg-sys/POS-Aw
 
 > **clearCustomerStorage**(): `Promise`\<`void`\>
 
-Defined in: [offline/cache.ts:1796](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1796)
+Defined in: [offline/cache.ts:1796](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1796)
 
 #### Returns
 
@@ -160,7 +160,7 @@ Defined in: [offline/cache.ts:1796](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **clearDerivedOfflineCaches**(): `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:1433](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1433)
+Defined in: [offline/db.ts:1433](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1433)
 
 #### Returns
 
@@ -172,7 +172,7 @@ Defined in: [offline/db.ts:1433](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **clearExpiredCustomerBalances**(): `void`
 
-Defined in: [offline/customers.ts:494](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L494)
+Defined in: [offline/customers.ts:494](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L494)
 
 #### Returns
 
@@ -184,7 +184,7 @@ Defined in: [offline/customers.ts:494](https://github.com/davidgebewg-sys/POS-Aw
 
 > **clearGiftCardSnapshotCache**(): `void`
 
-Defined in: [offline/customers.ts:425](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L425)
+Defined in: [offline/customers.ts:425](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L425)
 
 #### Returns
 
@@ -196,7 +196,7 @@ Defined in: [offline/customers.ts:425](https://github.com/davidgebewg-sys/POS-Aw
 
 > **clearItemDetailsCache**(): `void`
 
-Defined in: [offline/cache.ts:1437](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1437)
+Defined in: [offline/cache.ts:1437](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1437)
 
 #### Returns
 
@@ -208,7 +208,7 @@ Defined in: [offline/cache.ts:1437](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **clearItemGroups**(): `void`
 
-Defined in: [offline/cache.ts:1970](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1970)
+Defined in: [offline/cache.ts:1970](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1970)
 
 #### Returns
 
@@ -220,7 +220,7 @@ Defined in: [offline/cache.ts:1970](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **clearLocalStockCache**(): `void`
 
-Defined in: [offline/stock.ts:223](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L223)
+Defined in: [offline/stock.ts:223](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L223)
 
 #### Returns
 
@@ -232,7 +232,7 @@ Defined in: [offline/stock.ts:223](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **clearOfflineCashMovements**(): `Promise`\<`void`\>
 
-Defined in: [offline/cash\_movements.ts:39](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cash_movements.ts#L39)
+Defined in: [offline/cash\_movements.ts:39](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cash_movements.ts#L39)
 
 #### Returns
 
@@ -244,7 +244,7 @@ Defined in: [offline/cash\_movements.ts:39](https://github.com/davidgebewg-sys/P
 
 > **clearOfflineCustomers**(): `Promise`\<`void`\>
 
-Defined in: [offline/customers.ts:63](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L63)
+Defined in: [offline/customers.ts:63](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L63)
 
 #### Returns
 
@@ -256,7 +256,7 @@ Defined in: [offline/customers.ts:63](https://github.com/davidgebewg-sys/POS-Awe
 
 > **clearOfflineInvoices**(): `Promise`\<`void`\>
 
-Defined in: [offline/invoices.ts:271](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L271)
+Defined in: [offline/invoices.ts:271](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L271)
 
 #### Returns
 
@@ -268,7 +268,7 @@ Defined in: [offline/invoices.ts:271](https://github.com/davidgebewg-sys/POS-Awe
 
 > **clearOfflinePayments**(): `Promise`\<`void`\>
 
-Defined in: [offline/payments.ts:55](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/payments.ts#L55)
+Defined in: [offline/payments.ts:55](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/payments.ts#L55)
 
 #### Returns
 
@@ -280,7 +280,7 @@ Defined in: [offline/payments.ts:55](https://github.com/davidgebewg-sys/POS-Awes
 
 > **clearOpeningStorage**(): `void`
 
-Defined in: [offline/cache.ts:1681](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1681)
+Defined in: [offline/cache.ts:1681](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1681)
 
 #### Returns
 
@@ -292,7 +292,7 @@ Defined in: [offline/cache.ts:1681](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **clearPriceListCache**(): `void`
 
-Defined in: [offline/cache.ts:1124](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1124)
+Defined in: [offline/cache.ts:1124](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1124)
 
 #### Returns
 
@@ -304,7 +304,7 @@ Defined in: [offline/cache.ts:1124](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **clearPricingRulesSnapshot**(): `void`
 
-Defined in: [offline/cache.ts:1851](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1851)
+Defined in: [offline/cache.ts:1851](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1851)
 
 #### Returns
 
@@ -316,7 +316,7 @@ Defined in: [offline/cache.ts:1851](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **clearStoredItems**(`scope?`): `Promise`\<`void`\>
 
-Defined in: [offline/cache.ts:909](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L909)
+Defined in: [offline/cache.ts:909](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L909)
 
 #### Parameters
 
@@ -334,7 +334,7 @@ Defined in: [offline/cache.ts:909](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **clearStoredValueSnapshotCache**(): `void`
 
-Defined in: [offline/customers.ts:374](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L374)
+Defined in: [offline/customers.ts:374](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L374)
 
 #### Returns
 
@@ -346,7 +346,7 @@ Defined in: [offline/customers.ts:374](https://github.com/davidgebewg-sys/POS-Aw
 
 > **clearSyncResourceState**(`resourceId`): `Promise`\<`void`\>
 
-Defined in: [offline/sync/syncState.ts:96](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/syncState.ts#L96)
+Defined in: [offline/sync/syncState.ts:96](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/syncState.ts#L96)
 
 #### Parameters
 
@@ -364,7 +364,7 @@ Defined in: [offline/sync/syncState.ts:96](https://github.com/davidgebewg-sys/PO
 
 > **clearWriteQueueEntries**(`entityType`, `options?`): `Promise`\<`void`\>
 
-Defined in: [offline/writeQueue.ts:425](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L425)
+Defined in: [offline/writeQueue.ts:425](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L425)
 
 #### Parameters
 
@@ -388,7 +388,7 @@ Defined in: [offline/writeQueue.ts:425](https://github.com/davidgebewg-sys/POS-A
 
 > **createDefaultSyncCoordinator**(): [`SyncCoordinator`](#synccoordinator)
 
-Defined in: [offline/sync/SyncCoordinator.ts:472](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L472)
+Defined in: [offline/sync/SyncCoordinator.ts:472](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L472)
 
 Creates a [SyncCoordinator](#synccoordinator) pre-loaded with the full default resource registry.
 This is the standard factory used by `useSyncCoordinator` at app startup.
@@ -403,7 +403,7 @@ This is the standard factory used by `useSyncCoordinator` at app startup.
 
 > **deleteCustomerStorageByNames**(`names`): `Promise`\<`void`\>
 
-Defined in: [offline/customers.ts:293](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L293)
+Defined in: [offline/customers.ts:293](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L293)
 
 #### Parameters
 
@@ -421,7 +421,7 @@ Defined in: [offline/customers.ts:293](https://github.com/davidgebewg-sys/POS-Aw
 
 > **deleteOfflineCashMovement**(`index`): `Promise`\<`void`\>
 
-Defined in: [offline/cash\_movements.ts:43](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cash_movements.ts#L43)
+Defined in: [offline/cash\_movements.ts:43](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cash_movements.ts#L43)
 
 #### Parameters
 
@@ -439,7 +439,7 @@ Defined in: [offline/cash\_movements.ts:43](https://github.com/davidgebewg-sys/P
 
 > **deleteOfflineCustomer**(`index`): `Promise`\<`void`\>
 
-Defined in: [offline/customers.ts:67](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L67)
+Defined in: [offline/customers.ts:67](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L67)
 
 #### Parameters
 
@@ -457,7 +457,7 @@ Defined in: [offline/customers.ts:67](https://github.com/davidgebewg-sys/POS-Awe
 
 > **deleteOfflineInvoice**(`index`): `Promise`\<`void`\>
 
-Defined in: [offline/invoices.ts:296](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L296)
+Defined in: [offline/invoices.ts:296](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L296)
 
 #### Parameters
 
@@ -475,7 +475,7 @@ Defined in: [offline/invoices.ts:296](https://github.com/davidgebewg-sys/POS-Awe
 
 > **deleteOfflinePayment**(`index`): `Promise`\<`void`\>
 
-Defined in: [offline/payments.ts:59](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/payments.ts#L59)
+Defined in: [offline/payments.ts:59](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/payments.ts#L59)
 
 #### Parameters
 
@@ -493,7 +493,7 @@ Defined in: [offline/payments.ts:59](https://github.com/davidgebewg-sys/POS-Awes
 
 > **deleteStoredItemsByCodes**(`itemCodes?`, `scope?`): `Promise`\<`void`\>
 
-Defined in: [offline/cache.ts:988](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L988)
+Defined in: [offline/cache.ts:988](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L988)
 
 #### Parameters
 
@@ -515,7 +515,7 @@ Defined in: [offline/cache.ts:988](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **deleteUnsentRecoveryInvoice**(`requestId`, `scope`): `Promise`\<`void`\>
 
-Defined in: [offline/invoiceRecovery.ts:239](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L239)
+Defined in: [offline/invoiceRecovery.ts:239](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L239)
 
 #### Parameters
 
@@ -537,7 +537,7 @@ Defined in: [offline/invoiceRecovery.ts:239](https://github.com/davidgebewg-sys/
 
 > **deleteWriteQueueEntry**(`entityType`, `queueId`): `Promise`\<`void`\>
 
-Defined in: [offline/writeQueue.ts:404](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L404)
+Defined in: [offline/writeQueue.ts:404](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L404)
 
 #### Parameters
 
@@ -559,7 +559,7 @@ Defined in: [offline/writeQueue.ts:404](https://github.com/davidgebewg-sys/POS-A
 
 > **deleteWriteQueueEntryByIndex**(`entityType`, `index`): `Promise`\<`void`\>
 
-Defined in: [offline/writeQueue.ts:413](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L413)
+Defined in: [offline/writeQueue.ts:413](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L413)
 
 #### Parameters
 
@@ -581,7 +581,7 @@ Defined in: [offline/writeQueue.ts:413](https://github.com/davidgebewg-sys/POS-A
 
 > **deriveItemSearchFields**(`item`): `object`
 
-Defined in: [offline/cache.ts:118](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L118)
+Defined in: [offline/cache.ts:118](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L118)
 
 #### Parameters
 
@@ -655,7 +655,7 @@ Defined in: [offline/cache.ts:118](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **discardItemCatalogGeneration**(`scope`, `generation`): `Promise`\<`void`\>
 
-Defined in: [offline/cache.ts:527](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L527)
+Defined in: [offline/cache.ts:527](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L527)
 
 #### Parameters
 
@@ -677,7 +677,7 @@ Defined in: [offline/cache.ts:527](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **enqueueInvoiceOutboxEntry**(`entry`): `Promise`\<`any`\>
 
-Defined in: [offline/invoiceOutbox.ts:153](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L153)
+Defined in: [offline/invoiceOutbox.ts:153](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L153)
 
 #### Parameters
 
@@ -695,7 +695,7 @@ Defined in: [offline/invoiceOutbox.ts:153](https://github.com/davidgebewg-sys/PO
 
 > **enqueueWriteQueueEntry**(`entityType`, `payload`, `options?`): `Promise`\<`any`\>
 
-Defined in: [offline/writeQueue.ts:395](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L395)
+Defined in: [offline/writeQueue.ts:395](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L395)
 
 #### Parameters
 
@@ -723,7 +723,7 @@ Defined in: [offline/writeQueue.ts:395](https://github.com/davidgebewg-sys/POS-A
 
 > **ensureOfflineQueueReady**(): `Promise`\<`void`\>
 
-Defined in: [offline/writeQueue.ts:700](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L700)
+Defined in: [offline/writeQueue.ts:700](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L700)
 
 #### Returns
 
@@ -735,7 +735,7 @@ Defined in: [offline/writeQueue.ts:700](https://github.com/davidgebewg-sys/POS-A
 
 > **exportOfflineRecoveryData**(): `Promise`\<\{ `cashierCarts`: `Record`\<`string`, `unknown`\>; `cashierHandovers`: `any`; `database`: `any`; `exportedAt`: `string`; `invoiceIntentJournal`: `Record`\<`string`, `unknown`\>; `invoiceOutbox`: `any`; `legacyQueue`: `any`; `version`: `any`; `writeQueue`: `any`; \}\>
 
-Defined in: [offline/db.ts:1541](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1541)
+Defined in: [offline/db.ts:1541](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1541)
 
 #### Returns
 
@@ -747,7 +747,7 @@ Defined in: [offline/db.ts:1541](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **fetchItemStockQuantities**(`items`, `pos_profile`, `chunkSize?`): `Promise`\<`AnyRecord`[] \| `null`\>
 
-Defined in: [offline/stock.ts:6](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L6)
+Defined in: [offline/stock.ts:6](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L6)
 
 #### Parameters
 
@@ -773,7 +773,7 @@ Defined in: [offline/stock.ts:6](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **flushPersistQueue**(): `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:1032](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1032)
+Defined in: [offline/db.ts:1032](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1032)
 
 #### Returns
 
@@ -785,7 +785,7 @@ Defined in: [offline/db.ts:1032](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **forceClearAllCache**(): `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:1417](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1417)
+Defined in: [offline/db.ts:1417](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1417)
 
 #### Returns
 
@@ -797,7 +797,7 @@ Defined in: [offline/db.ts:1417](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **getActiveItemCatalogGeneration**(`scope`): `Promise`\<`string` \| `null`\>
 
-Defined in: [offline/cache.ts:354](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L354)
+Defined in: [offline/cache.ts:354](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L354)
 
 #### Parameters
 
@@ -815,7 +815,7 @@ Defined in: [offline/cache.ts:354](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getAllStoredItems**(`scope?`): `Promise`\<`any`\>
 
-Defined in: [offline/cache.ts:801](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L801)
+Defined in: [offline/cache.ts:801](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L801)
 
 #### Parameters
 
@@ -833,7 +833,7 @@ Defined in: [offline/cache.ts:801](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getBootstrapLimitedMode**(): `boolean`
 
-Defined in: [offline/cache.ts:1601](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1601)
+Defined in: [offline/cache.ts:1601](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1601)
 
 #### Returns
 
@@ -845,7 +845,7 @@ Defined in: [offline/cache.ts:1601](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getBootstrapSnapshot**(): `any`
 
-Defined in: [offline/cache.ts:1540](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1540)
+Defined in: [offline/cache.ts:1540](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1540)
 
 #### Returns
 
@@ -857,7 +857,7 @@ Defined in: [offline/cache.ts:1540](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getBootstrapSnapshotStatus**(): `any`
 
-Defined in: [offline/cache.ts:1586](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1586)
+Defined in: [offline/cache.ts:1586](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1586)
 
 #### Returns
 
@@ -869,7 +869,7 @@ Defined in: [offline/cache.ts:1586](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedCoupons**(): `any`
 
-Defined in: [offline/cache.ts:1941](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1941)
+Defined in: [offline/cache.ts:1941](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1941)
 
 #### Returns
 
@@ -881,7 +881,7 @@ Defined in: [offline/cache.ts:1941](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedCurrencyOptions**(`profileName`, `ttlMs?`): `any`
 
-Defined in: [offline/cache.ts:2052](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2052)
+Defined in: [offline/cache.ts:2052](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2052)
 
 #### Parameters
 
@@ -903,7 +903,7 @@ Defined in: [offline/cache.ts:2052](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedCustomerAddresses**(`customer`, `ttlMs?`): `any`
 
-Defined in: [offline/cache.ts:2182](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2182)
+Defined in: [offline/cache.ts:2182](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2182)
 
 #### Parameters
 
@@ -925,7 +925,7 @@ Defined in: [offline/cache.ts:2182](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedCustomerBalance**(`customer`, `company?`, `user?`): `any`
 
-Defined in: [offline/customers.ts:467](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L467)
+Defined in: [offline/customers.ts:467](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L467)
 
 #### Parameters
 
@@ -951,7 +951,7 @@ Defined in: [offline/customers.ts:467](https://github.com/davidgebewg-sys/POS-Aw
 
 > **getCachedDeliveryCharges**(`profileName`, `customer`, `ttlMs?`): `any`
 
-Defined in: [offline/cache.ts:2011](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2011)
+Defined in: [offline/cache.ts:2011](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2011)
 
 #### Parameters
 
@@ -977,7 +977,7 @@ Defined in: [offline/cache.ts:2011](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedExchangeRate**(`entry?`, `ttlMs?`): `any`
 
-Defined in: [offline/cache.ts:2097](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2097)
+Defined in: [offline/cache.ts:2097](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2097)
 
 #### Parameters
 
@@ -999,7 +999,7 @@ Defined in: [offline/cache.ts:2097](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedGiftCardSnapshot**(`giftCardCode`): `any`
 
-Defined in: [offline/customers.ts:406](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L406)
+Defined in: [offline/customers.ts:406](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L406)
 
 #### Parameters
 
@@ -1017,7 +1017,7 @@ Defined in: [offline/customers.ts:406](https://github.com/davidgebewg-sys/POS-Aw
 
 > **getCachedItemDetails**(`profileName`, `priceList`, `itemCodes`, `ttl?`): `Promise`\<\{ `cached`: `any`[]; `missing`: `string`[]; \}\>
 
-Defined in: [offline/cache.ts:1393](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1393)
+Defined in: [offline/cache.ts:1393](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1393)
 
 Returns cached item details, split into `cached` (fresh) and `missing` (absent or stale)
 groups so callers know exactly which items need a network fetch.
@@ -1066,7 +1066,7 @@ Cache TTL in milliseconds. Defaults to 15 minutes.
 
 > **getCachedItemGroups**(): `any`
 
-Defined in: [offline/cache.ts:1966](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1966)
+Defined in: [offline/cache.ts:1966](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1966)
 
 #### Returns
 
@@ -1078,7 +1078,7 @@ Defined in: [offline/cache.ts:1966](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedItemPriceForUom**(`__namedParameters`): `Promise`\<[`OfflineItemPriceRecord`](#offlineitempricerecord) \| `null`\>
 
-Defined in: [offline/cache.ts:1094](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1094)
+Defined in: [offline/cache.ts:1094](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1094)
 
 #### Parameters
 
@@ -1118,7 +1118,7 @@ Defined in: [offline/cache.ts:1094](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedOffers**(): `any`
 
-Defined in: [offline/cache.ts:1048](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1048)
+Defined in: [offline/cache.ts:1048](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1048)
 
 #### Returns
 
@@ -1130,7 +1130,7 @@ Defined in: [offline/cache.ts:1048](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedPaymentMethodCurrencyMap**(`company`, `ttlMs?`): `any`
 
-Defined in: [offline/cache.ts:2222](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2222)
+Defined in: [offline/cache.ts:2222](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2222)
 
 #### Parameters
 
@@ -1152,7 +1152,7 @@ Defined in: [offline/cache.ts:2222](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedPriceListItems**(`priceList`): `any`
 
-Defined in: [offline/cache.ts:1078](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1078)
+Defined in: [offline/cache.ts:1078](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1078)
 
 #### Parameters
 
@@ -1170,7 +1170,7 @@ Defined in: [offline/cache.ts:1078](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedPriceListMeta**(`profileName`, `ttlMs?`): `any`
 
-Defined in: [offline/cache.ts:2142](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2142)
+Defined in: [offline/cache.ts:2142](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2142)
 
 #### Parameters
 
@@ -1192,7 +1192,7 @@ Defined in: [offline/cache.ts:2142](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedPricingRulesSnapshot**(): `object`
 
-Defined in: [offline/cache.ts:1840](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1840)
+Defined in: [offline/cache.ts:1840](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1840)
 
 #### Returns
 
@@ -1220,7 +1220,7 @@ Defined in: [offline/cache.ts:1840](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCachedStoredValueSnapshot**(`customer`, `company`): `any`
 
-Defined in: [offline/customers.ts:354](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L354)
+Defined in: [offline/customers.ts:354](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L354)
 
 #### Parameters
 
@@ -1242,7 +1242,7 @@ Defined in: [offline/customers.ts:354](https://github.com/davidgebewg-sys/POS-Aw
 
 > **getCacheUsageEstimate**(): `Promise`\<\{ `indexedDB`: `number`; `localStorage`: `number`; `percentage`: `number`; `total`: `number`; \}\>
 
-Defined in: [offline/cache.ts:2239](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2239)
+Defined in: [offline/cache.ts:2239](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2239)
 
 #### Returns
 
@@ -1254,7 +1254,7 @@ Defined in: [offline/cache.ts:2239](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCustomersLastSync**(): `any`
 
-Defined in: [offline/cache.ts:1782](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1782)
+Defined in: [offline/cache.ts:1782](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1782)
 
 #### Returns
 
@@ -1266,7 +1266,7 @@ Defined in: [offline/cache.ts:1782](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getCustomerStorage**(): `any`
 
-Defined in: [offline/customers.ts:133](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L133)
+Defined in: [offline/customers.ts:133](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L133)
 
 #### Returns
 
@@ -1278,7 +1278,7 @@ Defined in: [offline/customers.ts:133](https://github.com/davidgebewg-sys/POS-Aw
 
 > **getCustomerStorageCount**(): `Promise`\<`any`\>
 
-Defined in: [offline/cache.ts:1786](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1786)
+Defined in: [offline/cache.ts:1786](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1786)
 
 #### Returns
 
@@ -1290,7 +1290,7 @@ Defined in: [offline/cache.ts:1786](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getInvoiceOutboxMode**(): [`InvoiceOutboxMode`](#invoiceoutboxmode)
 
-Defined in: [offline/invoiceOutbox.ts:81](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L81)
+Defined in: [offline/invoiceOutbox.ts:81](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L81)
 
 #### Returns
 
@@ -1302,7 +1302,7 @@ Defined in: [offline/invoiceOutbox.ts:81](https://github.com/davidgebewg-sys/POS
 
 > **getInvoiceOutboxRows**(`options?`): `Promise`\<[`InvoiceOutboxEntry`](#invoiceoutboxentry)[]\>
 
-Defined in: [offline/invoiceOutbox.ts:230](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L230)
+Defined in: [offline/invoiceOutbox.ts:230](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L230)
 
 #### Parameters
 
@@ -1322,7 +1322,7 @@ Defined in: [offline/invoiceOutbox.ts:230](https://github.com/davidgebewg-sys/PO
 
 > **getInvoiceRecoveryRows**(`scope`): `Promise`\<`RecordData`[]\>
 
-Defined in: [offline/invoiceRecovery.ts:36](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L36)
+Defined in: [offline/invoiceRecovery.ts:36](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L36)
 
 #### Parameters
 
@@ -1340,7 +1340,7 @@ Defined in: [offline/invoiceRecovery.ts:36](https://github.com/davidgebewg-sys/P
 
 > **getInvoiceStockQuantity**(`item`): `number`
 
-Defined in: [offline/stock.ts:126](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L126)
+Defined in: [offline/stock.ts:126](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L126)
 
 #### Parameters
 
@@ -1358,7 +1358,7 @@ Defined in: [offline/stock.ts:126](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getItemsLastSync**(): `any`
 
-Defined in: [offline/cache.ts:1773](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1773)
+Defined in: [offline/cache.ts:1773](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1773)
 
 #### Returns
 
@@ -1370,7 +1370,7 @@ Defined in: [offline/cache.ts:1773](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getItemUOMs**(`itemCode`): `any`
 
-Defined in: [offline/cache.ts:967](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L967)
+Defined in: [offline/cache.ts:967](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L967)
 
 #### Parameters
 
@@ -1388,7 +1388,7 @@ Defined in: [offline/cache.ts:967](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getLastSyncTotals**(): `any`
 
-Defined in: [offline/invoices.ts:327](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L327)
+Defined in: [offline/invoices.ts:327](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L327)
 
 #### Returns
 
@@ -1400,7 +1400,7 @@ Defined in: [offline/invoices.ts:327](https://github.com/davidgebewg-sys/POS-Awe
 
 > **getLocalRecoveryJournalCounts**(): `object`
 
-Defined in: [offline/db.ts:1330](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1330)
+Defined in: [offline/db.ts:1330](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1330)
 
 Device-wide journals also protect carts from other cashier/profile sessions.
 
@@ -1422,7 +1422,7 @@ Device-wide journals also protect carts from other cashier/profile sessions.
 
 > **getLocalStock**(`itemCode`): `any`
 
-Defined in: [offline/stock.ts:163](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L163)
+Defined in: [offline/stock.ts:163](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L163)
 
 #### Parameters
 
@@ -1440,7 +1440,7 @@ Defined in: [offline/stock.ts:163](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getLocalStockCache**(): `any`
 
-Defined in: [offline/stock.ts:293](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L293)
+Defined in: [offline/stock.ts:293](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L293)
 
 #### Returns
 
@@ -1452,7 +1452,7 @@ Defined in: [offline/stock.ts:293](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getOfflineCashMovements**(): `any`[]
 
-Defined in: [offline/cash\_movements.ts:35](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cash_movements.ts#L35)
+Defined in: [offline/cash\_movements.ts:35](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cash_movements.ts#L35)
 
 #### Returns
 
@@ -1464,7 +1464,7 @@ Defined in: [offline/cash\_movements.ts:35](https://github.com/davidgebewg-sys/P
 
 > **getOfflineCustomers**(): `any`[]
 
-Defined in: [offline/customers.ts:59](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L59)
+Defined in: [offline/customers.ts:59](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L59)
 
 #### Returns
 
@@ -1476,7 +1476,7 @@ Defined in: [offline/customers.ts:59](https://github.com/davidgebewg-sys/POS-Awe
 
 > **getOfflineInvoices**(): `any`[]
 
-Defined in: [offline/invoices.ts:267](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L267)
+Defined in: [offline/invoices.ts:267](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L267)
 
 #### Returns
 
@@ -1488,7 +1488,7 @@ Defined in: [offline/invoices.ts:267](https://github.com/davidgebewg-sys/POS-Awe
 
 > **getOfflinePayments**(): `any`[]
 
-Defined in: [offline/payments.ts:51](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/payments.ts#L51)
+Defined in: [offline/payments.ts:51](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/payments.ts#L51)
 
 #### Returns
 
@@ -1500,7 +1500,7 @@ Defined in: [offline/payments.ts:51](https://github.com/davidgebewg-sys/POS-Awes
 
 > **getOfflineStorageDiagnostics**(): `Promise`\<\{ `database`: `any`; `quota`: `number` \| `null`; `tableCounts`: \{\[`k`: `string`\]: `any`; \}; `usage`: `number` \| `null`; `version`: `any`; \}\>
 
-Defined in: [offline/db.ts:1510](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1510)
+Defined in: [offline/db.ts:1510](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1510)
 
 #### Returns
 
@@ -1512,7 +1512,7 @@ Defined in: [offline/db.ts:1510](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **getOpeningDialogStorage**(): `any`
 
-Defined in: [offline/cache.ts:1694](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1694)
+Defined in: [offline/cache.ts:1694](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1694)
 
 #### Returns
 
@@ -1524,7 +1524,7 @@ Defined in: [offline/cache.ts:1694](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getOpeningStorage**(): `any`
 
-Defined in: [offline/cache.ts:1536](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1536)
+Defined in: [offline/cache.ts:1536](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1536)
 
 #### Returns
 
@@ -1536,7 +1536,7 @@ Defined in: [offline/cache.ts:1536](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getPendingInvoiceOutboxCount**(): `Promise`\<`number`\>
 
-Defined in: [offline/invoiceOutbox.ts:243](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L243)
+Defined in: [offline/invoiceOutbox.ts:243](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L243)
 
 #### Returns
 
@@ -1548,7 +1548,7 @@ Defined in: [offline/invoiceOutbox.ts:243](https://github.com/davidgebewg-sys/PO
 
 > **getPendingInvoiceRecoveryCount**(): `Promise`\<`number`\>
 
-Defined in: [offline/invoiceRecovery.ts:186](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L186)
+Defined in: [offline/invoiceRecovery.ts:186](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L186)
 
 #### Returns
 
@@ -1560,7 +1560,7 @@ Defined in: [offline/invoiceRecovery.ts:186](https://github.com/davidgebewg-sys/
 
 > **getPendingOfflineCashMovementCount**(): `any`
 
-Defined in: [offline/cash\_movements.ts:47](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cash_movements.ts#L47)
+Defined in: [offline/cash\_movements.ts:47](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cash_movements.ts#L47)
 
 #### Returns
 
@@ -1572,7 +1572,7 @@ Defined in: [offline/cash\_movements.ts:47](https://github.com/davidgebewg-sys/P
 
 > **getPendingOfflineCustomerCount**(): `any`
 
-Defined in: [offline/customers.ts:71](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L71)
+Defined in: [offline/customers.ts:71](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L71)
 
 #### Returns
 
@@ -1584,7 +1584,7 @@ Defined in: [offline/customers.ts:71](https://github.com/davidgebewg-sys/POS-Awe
 
 > **getPendingOfflineInvoiceCount**(): `any`
 
-Defined in: [offline/invoices.ts:306](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L306)
+Defined in: [offline/invoices.ts:306](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L306)
 
 #### Returns
 
@@ -1596,7 +1596,7 @@ Defined in: [offline/invoices.ts:306](https://github.com/davidgebewg-sys/POS-Awe
 
 > **getPendingOfflinePaymentCount**(): `any`
 
-Defined in: [offline/payments.ts:63](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/payments.ts#L63)
+Defined in: [offline/payments.ts:63](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/payments.ts#L63)
 
 #### Returns
 
@@ -1608,7 +1608,7 @@ Defined in: [offline/payments.ts:63](https://github.com/davidgebewg-sys/POS-Awes
 
 > **getPendingStockQuantity**(`itemCode`, `profile?`): `number`
 
-Defined in: [offline/stock.ts:172](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L172)
+Defined in: [offline/stock.ts:172](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L172)
 
 #### Parameters
 
@@ -1630,7 +1630,7 @@ Defined in: [offline/stock.ts:172](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getPrintTemplate**(): `any`
 
-Defined in: [offline/cache.ts:1888](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1888)
+Defined in: [offline/cache.ts:1888](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1888)
 
 #### Returns
 
@@ -1642,7 +1642,7 @@ Defined in: [offline/cache.ts:1888](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getQueuedPayloadCount**(`entityType`): `any`
 
-Defined in: [offline/writeQueue.ts:722](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L722)
+Defined in: [offline/writeQueue.ts:722](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L722)
 
 #### Parameters
 
@@ -1660,7 +1660,7 @@ Defined in: [offline/writeQueue.ts:722](https://github.com/davidgebewg-sys/POS-A
 
 > **getQueuedPayloadSnapshots**(`entityType`): `any`[]
 
-Defined in: [offline/writeQueue.ts:715](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L715)
+Defined in: [offline/writeQueue.ts:715](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L715)
 
 #### Parameters
 
@@ -1678,7 +1678,7 @@ Defined in: [offline/writeQueue.ts:715](https://github.com/davidgebewg-sys/POS-A
 
 > **getQueueEntries**(`entityType`, `options?`): `Promise`\<[`OfflineQueueEntry`](#offlinequeueentry)[]\>
 
-Defined in: [offline/writeQueue.ts:306](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L306)
+Defined in: [offline/writeQueue.ts:306](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L306)
 
 #### Parameters
 
@@ -1706,7 +1706,7 @@ Defined in: [offline/writeQueue.ts:306](https://github.com/davidgebewg-sys/POS-A
 
 > **getSalesPersonsStorage**(): `any`
 
-Defined in: [offline/cache.ts:1520](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1520)
+Defined in: [offline/cache.ts:1520](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1520)
 
 #### Returns
 
@@ -1718,7 +1718,7 @@ Defined in: [offline/cache.ts:1520](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getStoredCustomer**(`customerName`): `Promise`\<`any`\>
 
-Defined in: [offline/customers.ts:162](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L162)
+Defined in: [offline/customers.ts:162](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L162)
 
 #### Parameters
 
@@ -1736,7 +1736,7 @@ Defined in: [offline/customers.ts:162](https://github.com/davidgebewg-sys/POS-Aw
 
 > **getStoredItems**(): `Promise`\<`any`\>
 
-Defined in: [offline/cache.ts:707](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L707)
+Defined in: [offline/cache.ts:707](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L707)
 
 #### Returns
 
@@ -1752,7 +1752,7 @@ Avoid unscoped reads. Prefer `getAllStoredItems(scope)` with an explicit scope.
 
 > **getStoredItemsCount**(): `Promise`\<`any`\>
 
-Defined in: [offline/cache.ts:773](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L773)
+Defined in: [offline/cache.ts:773](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L773)
 
 #### Returns
 
@@ -1764,7 +1764,7 @@ Defined in: [offline/cache.ts:773](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getStoredItemsCountByScope**(`scope?`): `Promise`\<`any`\>
 
-Defined in: [offline/cache.ts:784](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L784)
+Defined in: [offline/cache.ts:784](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L784)
 
 #### Parameters
 
@@ -1782,7 +1782,7 @@ Defined in: [offline/cache.ts:784](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **getSyncResourceDefinitions**(): [`SyncResourceDefinition`](#syncresourcedefinition)[]
 
-Defined in: [offline/sync/resourceRegistry.ts:204](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/resourceRegistry.ts#L204)
+Defined in: [offline/sync/resourceRegistry.ts:204](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/resourceRegistry.ts#L204)
 
 Returns a shallow copy of all resource definitions with cloned `triggers` arrays.
 Callers receive mutable copies so that the frozen registry cannot be accidentally mutated.
@@ -1797,7 +1797,7 @@ Callers receive mutable copies so that the frozen registry cannot be accidentall
 
 > **getSyncResourcesByPriority**(`priority`): [`SyncResourceDefinition`](#syncresourcedefinition)[]
 
-Defined in: [offline/sync/resourceRegistry.ts:216](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/resourceRegistry.ts#L216)
+Defined in: [offline/sync/resourceRegistry.ts:216](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/resourceRegistry.ts#L216)
 
 Returns all resource definitions with the given `priority`.
 Used by `SyncCoordinator` to process resources in priority order
@@ -1819,7 +1819,7 @@ Used by `SyncCoordinator` to process resources in priority order
 
 > **getSyncResourcesForTrigger**(`trigger`): [`SyncResourceDefinition`](#syncresourcedefinition)[]
 
-Defined in: [offline/sync/resourceRegistry.ts:229](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/resourceRegistry.ts#L229)
+Defined in: [offline/sync/resourceRegistry.ts:229](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/resourceRegistry.ts#L229)
 
 Returns all resource definitions whose `triggers` array includes `trigger`.
 Used by `SyncCoordinator` at the start of each trigger run to build
@@ -1841,7 +1841,7 @@ the work list for that event.
 
 > **getSyncResourceState**(`resourceId`): `Promise`\<[`SyncResourceState`](#syncresourcestate) \| `null`\>
 
-Defined in: [offline/sync/syncState.ts:74](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/syncState.ts#L74)
+Defined in: [offline/sync/syncState.ts:74](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/syncState.ts#L74)
 
 #### Parameters
 
@@ -1859,7 +1859,7 @@ Defined in: [offline/sync/syncState.ts:74](https://github.com/davidgebewg-sys/PO
 
 > **getTaxInclusiveSetting**(): `boolean`
 
-Defined in: [offline/cache.ts:1707](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1707)
+Defined in: [offline/cache.ts:1707](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1707)
 
 #### Returns
 
@@ -1871,7 +1871,7 @@ Defined in: [offline/cache.ts:1707](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getTaxTemplate**(`name`): `any`
 
-Defined in: [offline/cache.ts:1510](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1510)
+Defined in: [offline/cache.ts:1510](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1510)
 
 #### Parameters
 
@@ -1889,7 +1889,7 @@ Defined in: [offline/cache.ts:1510](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getTermsAndConditions**(): `any`
 
-Defined in: [offline/cache.ts:1908](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1908)
+Defined in: [offline/cache.ts:1908](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1908)
 
 #### Returns
 
@@ -1901,7 +1901,7 @@ Defined in: [offline/cache.ts:1908](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **getTranslationsCache**(`lang`): `any`
 
-Defined in: [offline/cache.ts:1867](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1867)
+Defined in: [offline/cache.ts:1867](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1867)
 
 #### Parameters
 
@@ -1919,7 +1919,7 @@ Defined in: [offline/cache.ts:1867](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **hydrateMemoryKeys**(`keys`): `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:530](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L530)
+Defined in: [offline/db.ts:530](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L530)
 
 #### Parameters
 
@@ -1937,7 +1937,7 @@ readonly `string`[]
 
 > **initializeStockCache**(`items`, `pos_profile`): `Promise`\<`boolean`\>
 
-Defined in: [offline/stock.ts:48](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L48)
+Defined in: [offline/stock.ts:48](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L48)
 
 #### Parameters
 
@@ -1959,7 +1959,7 @@ Defined in: [offline/stock.ts:48](https://github.com/davidgebewg-sys/POS-Awesome
 
 > **invoiceMatchesScope**(`invoice`, `scope`): `boolean`
 
-Defined in: [offline/invoiceRecovery.ts:26](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L26)
+Defined in: [offline/invoiceRecovery.ts:26](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L26)
 
 #### Parameters
 
@@ -1981,7 +1981,7 @@ Defined in: [offline/invoiceRecovery.ts:26](https://github.com/davidgebewg-sys/P
 
 > **invoiceRequestId**(`invoice`): `string`
 
-Defined in: [offline/invoiceRecovery.ts:24](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L24)
+Defined in: [offline/invoiceRecovery.ts:24](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L24)
 
 #### Parameters
 
@@ -1999,7 +1999,7 @@ Defined in: [offline/invoiceRecovery.ts:24](https://github.com/davidgebewg-sys/P
 
 > **isManualOffline**(): `any`
 
-Defined in: [offline/db.ts:1316](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1316)
+Defined in: [offline/db.ts:1316](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1316)
 
 #### Returns
 
@@ -2011,7 +2011,7 @@ Defined in: [offline/db.ts:1316](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **isOffline**(): `any`
 
-Defined in: [offline/db.ts:1284](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1284)
+Defined in: [offline/db.ts:1284](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1284)
 
 #### Returns
 
@@ -2023,7 +2023,7 @@ Defined in: [offline/db.ts:1284](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **isStockCacheReady**(): `any`
 
-Defined in: [offline/stock.ts:114](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L114)
+Defined in: [offline/stock.ts:114](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L114)
 
 #### Returns
 
@@ -2035,7 +2035,7 @@ Defined in: [offline/stock.ts:114](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **listSyncResourceStates**(): `Promise`\<[`SyncResourceState`](#syncresourcestate)[]\>
 
-Defined in: [offline/sync/syncState.ts:87](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/syncState.ts#L87)
+Defined in: [offline/sync/syncState.ts:87](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/syncState.ts#L87)
 
 #### Returns
 
@@ -2047,7 +2047,7 @@ Defined in: [offline/sync/syncState.ts:87](https://github.com/davidgebewg-sys/PO
 
 > **markWriteQueueEntryFailed**(`entityType`, `queueId`, `error`, `expectedLastAttemptAt`): `Promise`\<`any`\>
 
-Defined in: [offline/writeQueue.ts:587](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L587)
+Defined in: [offline/writeQueue.ts:587](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L587)
 
 #### Parameters
 
@@ -2077,7 +2077,7 @@ Defined in: [offline/writeQueue.ts:587](https://github.com/davidgebewg-sys/POS-A
 
 > **markWriteQueueEntrySynced**(`entityType`, `queueId`, `expectedLastAttemptAt`): `Promise`\<`any`\>
 
-Defined in: [offline/writeQueue.ts:524](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L524)
+Defined in: [offline/writeQueue.ts:524](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L524)
 
 #### Parameters
 
@@ -2103,7 +2103,7 @@ Defined in: [offline/writeQueue.ts:524](https://github.com/davidgebewg-sys/POS-A
 
 > **markWriteQueueEntrySyncedByIdempotencyKey**(`entityType`, `idempotencyKey`): `Promise`\<`any`\>
 
-Defined in: [offline/writeQueue.ts:546](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L546)
+Defined in: [offline/writeQueue.ts:546](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L546)
 
 #### Parameters
 
@@ -2125,7 +2125,7 @@ Defined in: [offline/writeQueue.ts:546](https://github.com/davidgebewg-sys/POS-A
 
 > **markWriteQueueInvoiceDraft**(`entry`, `invoice`): `Promise`\<`any`\>
 
-Defined in: [offline/writeQueue.ts:616](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L616)
+Defined in: [offline/writeQueue.ts:616](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L616)
 
 #### Parameters
 
@@ -2147,7 +2147,7 @@ Defined in: [offline/writeQueue.ts:616](https://github.com/davidgebewg-sys/POS-A
 
 > **mergeCachedPriceListItems**(`priceList`, `items?`): `void`
 
-Defined in: [offline/cache.ts:1133](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1133)
+Defined in: [offline/cache.ts:1133](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1133)
 
 #### Parameters
 
@@ -2169,7 +2169,7 @@ Defined in: [offline/cache.ts:1133](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **migrateLegacyOfflineQueues**(): `Promise`\<`void`\>
 
-Defined in: [offline/writeQueue.ts:678](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L678)
+Defined in: [offline/writeQueue.ts:678](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L678)
 
 #### Returns
 
@@ -2181,7 +2181,7 @@ Defined in: [offline/writeQueue.ts:678](https://github.com/davidgebewg-sys/POS-A
 
 > **persist**(`key`, `value?`): `void`
 
-Defined in: [offline/db.ts:1268](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1268)
+Defined in: [offline/db.ts:1268](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1268)
 
 #### Parameters
 
@@ -2203,7 +2203,7 @@ Defined in: [offline/db.ts:1268](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **persistInvoiceIntentJournal**(`entry`): `string`
 
-Defined in: [offline/invoiceOutbox.ts:108](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L108)
+Defined in: [offline/invoiceOutbox.ts:108](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L108)
 
 #### Parameters
 
@@ -2221,7 +2221,7 @@ Defined in: [offline/invoiceOutbox.ts:108](https://github.com/davidgebewg-sys/PO
 
 > **promoteItemCatalogGeneration**(`scope`, `generation`, `options?`): `Promise`\<\{ `generation`: `string`; `previousGeneration`: `string`; `rowCount`: `number`; \}\>
 
-Defined in: [offline/cache.ts:558](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L558)
+Defined in: [offline/cache.ts:558](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L558)
 
 #### Parameters
 
@@ -2253,7 +2253,7 @@ Defined in: [offline/cache.ts:558](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **pruneOfflineStorage**(`options?`): `Promise`\<[`OfflinePruneResult`](#offlinepruneresult)\>
 
-Defined in: [offline/db.ts:1222](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1222)
+Defined in: [offline/db.ts:1222](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1222)
 
 #### Parameters
 
@@ -2277,7 +2277,7 @@ Defined in: [offline/db.ts:1222](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **purgeOldQueueEntries**(`options?`): `number`
 
-Defined in: [offline/db.ts:1648](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1648)
+Defined in: [offline/db.ts:1648](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1648)
 
 #### Parameters
 
@@ -2301,7 +2301,7 @@ Defined in: [offline/db.ts:1648](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **queueHealthCheck**(): `boolean`
 
-Defined in: [offline/db.ts:1601](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1601)
+Defined in: [offline/db.ts:1601](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1601)
 
 #### Returns
 
@@ -2313,7 +2313,7 @@ Defined in: [offline/db.ts:1601](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **quickDbHealthCheck**(): `Promise`\<`boolean`\>
 
-Defined in: [offline/db.ts:1474](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1474)
+Defined in: [offline/db.ts:1474](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1474)
 
 #### Returns
 
@@ -2325,7 +2325,7 @@ Defined in: [offline/db.ts:1474](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **reconcileRecoveryInvoice**(`requestId`, `scope`): `Promise`\<`void`\>
 
-Defined in: [offline/invoiceRecovery.ts:207](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L207)
+Defined in: [offline/invoiceRecovery.ts:207](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L207)
 
 #### Parameters
 
@@ -2347,7 +2347,7 @@ Defined in: [offline/invoiceRecovery.ts:207](https://github.com/davidgebewg-sys/
 
 > **reduceCacheUsage**(): `void`
 
-Defined in: [offline/cache.ts:1730](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1730)
+Defined in: [offline/cache.ts:1730](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1730)
 
 Clears all `memory`-tier caches to free up localStorage space under memory pressure.
 
@@ -2369,7 +2369,7 @@ the relevant sync adapter re-populates the cache.
 
 > **refreshAllQueueMemory**(): `Promise`\<`void`\>
 
-Defined in: [offline/writeQueue.ts:339](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L339)
+Defined in: [offline/writeQueue.ts:339](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L339)
 
 #### Returns
 
@@ -2381,7 +2381,7 @@ Defined in: [offline/writeQueue.ts:339](https://github.com/davidgebewg-sys/POS-A
 
 > **refreshBootstrapSnapshotFromCacheState**(`cacheState?`): `void`
 
-Defined in: [offline/cache.ts:1558](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1558)
+Defined in: [offline/cache.ts:1558](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1558)
 
 Re-evaluates the stored bootstrap snapshot against the current cache state and
 persists the updated snapshot.
@@ -2410,7 +2410,7 @@ Partial cache state describing what was just written.
 
 > **refreshQueueMemory**(`entityType`): `Promise`\<`void`\>
 
-Defined in: [offline/writeQueue.ts:332](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L332)
+Defined in: [offline/writeQueue.ts:332](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L332)
 
 #### Parameters
 
@@ -2428,7 +2428,7 @@ Defined in: [offline/writeQueue.ts:332](https://github.com/davidgebewg-sys/POS-A
 
 > **registerPostHydrationTask**(`task`): () => `boolean`
 
-Defined in: [offline/db.ts:648](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L648)
+Defined in: [offline/db.ts:648](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L648)
 
 #### Parameters
 
@@ -2446,7 +2446,7 @@ Defined in: [offline/db.ts:648](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > **removeCachedPriceListItems**(`itemCodes?`, `priceList?`): `void`
 
-Defined in: [offline/cache.ts:1176](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1176)
+Defined in: [offline/cache.ts:1176](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1176)
 
 #### Parameters
 
@@ -2468,7 +2468,7 @@ Defined in: [offline/cache.ts:1176](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **removeInvoiceIntentJournal**(`clientRequestId`): `void`
 
-Defined in: [offline/invoiceOutbox.ts:125](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L125)
+Defined in: [offline/invoiceOutbox.ts:125](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L125)
 
 #### Parameters
 
@@ -2486,7 +2486,7 @@ Defined in: [offline/invoiceOutbox.ts:125](https://github.com/davidgebewg-sys/PO
 
 > **removeInvoiceOutboxEntry**(`clientRequestId`): `Promise`\<`any`\>
 
-Defined in: [offline/invoiceOutbox.ts:249](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L249)
+Defined in: [offline/invoiceOutbox.ts:249](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L249)
 
 #### Parameters
 
@@ -2504,7 +2504,7 @@ Defined in: [offline/invoiceOutbox.ts:249](https://github.com/davidgebewg-sys/PO
 
 > **removeItemDetailsCacheEntries**(`profileName`, `itemCodes?`, `priceList?`): `void`
 
-Defined in: [offline/cache.ts:1446](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1446)
+Defined in: [offline/cache.ts:1446](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1446)
 
 #### Parameters
 
@@ -2530,7 +2530,7 @@ Defined in: [offline/cache.ts:1446](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **removeLocalStockEntries**(`itemCodes`): `void`
 
-Defined in: [offline/stock.ts:229](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L229)
+Defined in: [offline/stock.ts:229](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L229)
 
 #### Parameters
 
@@ -2548,7 +2548,7 @@ Defined in: [offline/stock.ts:229](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **repairDbAfterFailedHealthCheck**(`error?`): `Promise`\<`boolean`\>
 
-Defined in: [offline/db.ts:1487](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1487)
+Defined in: [offline/db.ts:1487](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1487)
 
 #### Parameters
 
@@ -2566,7 +2566,7 @@ Defined in: [offline/db.ts:1487](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **resetOfflineState**(): `void`
 
-Defined in: [offline/invoices.ts:310](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L310)
+Defined in: [offline/invoices.ts:310](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L310)
 
 #### Returns
 
@@ -2578,7 +2578,7 @@ Defined in: [offline/invoices.ts:310](https://github.com/davidgebewg-sys/POS-Awe
 
 > **resetSyncCoordinatorForTests**(): `void`
 
-Defined in: [offline/sync/useSyncCoordinator.ts:15](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/useSyncCoordinator.ts#L15)
+Defined in: [offline/sync/useSyncCoordinator.ts:15](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/useSyncCoordinator.ts#L15)
 
 #### Returns
 
@@ -2590,7 +2590,7 @@ Defined in: [offline/sync/useSyncCoordinator.ts:15](https://github.com/davidgebe
 
 > **retryInvoiceRecovery**(`requestId`, `scope`): `Promise`\<`void`\>
 
-Defined in: [offline/invoiceRecovery.ts:114](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L114)
+Defined in: [offline/invoiceRecovery.ts:114](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L114)
 
 Preserve the request ID and invoice; reset delivery attempts, never clone a sale.
 
@@ -2614,7 +2614,7 @@ Preserve the request ID and invoice; reset delivery attempts, never clone a sale
 
 > **safeBulkDelete**(`tableName`, `keys`): `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:1040](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1040)
+Defined in: [offline/db.ts:1040](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1040)
 
 #### Parameters
 
@@ -2636,7 +2636,7 @@ Defined in: [offline/db.ts:1040](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **safeBulkPut**\<`T`\>(`tableName`, `rows`): `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:718](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L718)
+Defined in: [offline/db.ts:718](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L718)
 
 #### Type Parameters
 
@@ -2664,7 +2664,7 @@ Defined in: [offline/db.ts:718](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > **saveCoupons**(`coupons`): `void`
 
-Defined in: [offline/cache.ts:1929](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1929)
+Defined in: [offline/cache.ts:1929](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1929)
 
 #### Parameters
 
@@ -2682,7 +2682,7 @@ Defined in: [offline/cache.ts:1929](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveCurrencyOptionsCache**(`profileName`, `currencies`): `void`
 
-Defined in: [offline/cache.ts:2029](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2029)
+Defined in: [offline/cache.ts:2029](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2029)
 
 #### Parameters
 
@@ -2704,7 +2704,7 @@ Defined in: [offline/cache.ts:2029](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveCustomerAddressesCache**(`customer`, `addresses`): `void`
 
-Defined in: [offline/cache.ts:2159](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2159)
+Defined in: [offline/cache.ts:2159](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2159)
 
 #### Parameters
 
@@ -2726,7 +2726,7 @@ Defined in: [offline/cache.ts:2159](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveCustomerBalance**(`customer`, `balance`, `currency?`, `company?`, `user?`): `void`
 
-Defined in: [offline/customers.ts:440](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L440)
+Defined in: [offline/customers.ts:440](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L440)
 
 #### Parameters
 
@@ -2760,7 +2760,7 @@ Defined in: [offline/customers.ts:440](https://github.com/davidgebewg-sys/POS-Aw
 
 > **saveDeliveryChargesCache**(`profileName`, `customer`, `deliveryCharges`): `void`
 
-Defined in: [offline/cache.ts:1984](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1984)
+Defined in: [offline/cache.ts:1984](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1984)
 
 #### Parameters
 
@@ -2786,7 +2786,7 @@ Defined in: [offline/cache.ts:1984](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveExchangeRateCache**(`entry?`): `void`
 
-Defined in: [offline/cache.ts:2069](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2069)
+Defined in: [offline/cache.ts:2069](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2069)
 
 #### Parameters
 
@@ -2804,7 +2804,7 @@ Defined in: [offline/cache.ts:2069](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveGiftCardSnapshot**(`giftCardCode`, `snapshot`): `void`
 
-Defined in: [offline/customers.ts:383](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L383)
+Defined in: [offline/customers.ts:383](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L383)
 
 #### Parameters
 
@@ -2826,7 +2826,7 @@ Defined in: [offline/customers.ts:383](https://github.com/davidgebewg-sys/POS-Aw
 
 > **saveItemDetailsCache**(`profileName`, `priceList`, `items`): `void`
 
-Defined in: [offline/cache.ts:1217](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1217)
+Defined in: [offline/cache.ts:1217](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1217)
 
 #### Parameters
 
@@ -2852,7 +2852,7 @@ Defined in: [offline/cache.ts:1217](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveItemGroups**(`groups`): `void`
 
-Defined in: [offline/cache.ts:1954](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1954)
+Defined in: [offline/cache.ts:1954](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1954)
 
 #### Parameters
 
@@ -2870,7 +2870,7 @@ Defined in: [offline/cache.ts:1954](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveItems**(`items`, `scope?`): `Promise`\<`void`\>
 
-Defined in: [offline/cache.ts:824](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L824)
+Defined in: [offline/cache.ts:824](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L824)
 
 #### Parameters
 
@@ -2892,7 +2892,7 @@ Defined in: [offline/cache.ts:824](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **saveItemsBulk**(`items`, `scope?`): `Promise`\<`void`\>
 
-Defined in: [offline/cache.ts:820](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L820)
+Defined in: [offline/cache.ts:820](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L820)
 
 #### Parameters
 
@@ -2914,7 +2914,7 @@ Defined in: [offline/cache.ts:820](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **saveItemUOMs**(`itemCode`, `uoms`): `void`
 
-Defined in: [offline/cache.ts:955](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L955)
+Defined in: [offline/cache.ts:955](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L955)
 
 #### Parameters
 
@@ -2936,7 +2936,7 @@ Defined in: [offline/cache.ts:955](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **saveOffers**(`offers`): `void`
 
-Defined in: [offline/cache.ts:976](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L976)
+Defined in: [offline/cache.ts:976](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L976)
 
 #### Parameters
 
@@ -2954,7 +2954,7 @@ Defined in: [offline/cache.ts:976](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **saveOfflineCashMovement**(`entry`): `Promise`\<`any`\>
 
-Defined in: [offline/cash\_movements.ts:23](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cash_movements.ts#L23)
+Defined in: [offline/cash\_movements.ts:23](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cash_movements.ts#L23)
 
 #### Parameters
 
@@ -2972,7 +2972,7 @@ Defined in: [offline/cash\_movements.ts:23](https://github.com/davidgebewg-sys/P
 
 > **saveOfflineCustomer**(`entry`): `Promise`\<`any`\>
 
-Defined in: [offline/customers.ts:25](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L25)
+Defined in: [offline/customers.ts:25](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L25)
 
 #### Parameters
 
@@ -2990,7 +2990,7 @@ Defined in: [offline/customers.ts:25](https://github.com/davidgebewg-sys/POS-Awe
 
 > **saveOfflineInvoice**(`entry`): `Promise`\<`any`\>
 
-Defined in: [offline/invoices.ts:217](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L217)
+Defined in: [offline/invoices.ts:217](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L217)
 
 #### Parameters
 
@@ -3008,7 +3008,7 @@ Defined in: [offline/invoices.ts:217](https://github.com/davidgebewg-sys/POS-Awe
 
 > **saveOfflinePayment**(`entry`): `Promise`\<`any`\>
 
-Defined in: [offline/payments.ts:41](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/payments.ts#L41)
+Defined in: [offline/payments.ts:41](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/payments.ts#L41)
 
 #### Parameters
 
@@ -3026,7 +3026,7 @@ Defined in: [offline/payments.ts:41](https://github.com/davidgebewg-sys/POS-Awes
 
 > **savePaymentMethodCurrencyCache**(`company`, `mapping`): `void`
 
-Defined in: [offline/cache.ts:2199](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2199)
+Defined in: [offline/cache.ts:2199](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2199)
 
 #### Parameters
 
@@ -3048,7 +3048,7 @@ Defined in: [offline/cache.ts:2199](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **savePriceListItems**(`priceList`, `items`): `void`
 
-Defined in: [offline/cache.ts:1056](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1056)
+Defined in: [offline/cache.ts:1056](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1056)
 
 #### Parameters
 
@@ -3070,7 +3070,7 @@ Defined in: [offline/cache.ts:1056](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **savePriceListMetaCache**(`profileName`, `metadata`): `void`
 
-Defined in: [offline/cache.ts:2120](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L2120)
+Defined in: [offline/cache.ts:2120](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L2120)
 
 #### Parameters
 
@@ -3092,7 +3092,7 @@ Defined in: [offline/cache.ts:2120](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **savePricingRulesSnapshot**(`snapshot?`, `context?`, `staleAt?`): `void`
 
-Defined in: [offline/cache.ts:1820](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1820)
+Defined in: [offline/cache.ts:1820](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1820)
 
 #### Parameters
 
@@ -3118,7 +3118,7 @@ Defined in: [offline/cache.ts:1820](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveStoredValueSnapshot**(`customer`, `company`, `sources`): `void`
 
-Defined in: [offline/customers.ts:322](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L322)
+Defined in: [offline/customers.ts:322](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L322)
 
 #### Parameters
 
@@ -3144,7 +3144,7 @@ Defined in: [offline/customers.ts:322](https://github.com/davidgebewg-sys/POS-Aw
 
 > **saveTaxTemplate**(`name`, `doc`): `void`
 
-Defined in: [offline/cache.ts:1496](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1496)
+Defined in: [offline/cache.ts:1496](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1496)
 
 #### Parameters
 
@@ -3166,7 +3166,7 @@ Defined in: [offline/cache.ts:1496](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **saveTranslationsCache**(`lang`, `data`): `void`
 
-Defined in: [offline/cache.ts:1877](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1877)
+Defined in: [offline/cache.ts:1877](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1877)
 
 #### Parameters
 
@@ -3188,7 +3188,7 @@ Defined in: [offline/cache.ts:1877](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **scheduleIdleOfflinePruning**(): `void`
 
-Defined in: [offline/db.ts:1251](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1251)
+Defined in: [offline/db.ts:1251](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1251)
 
 #### Returns
 
@@ -3200,7 +3200,7 @@ Defined in: [offline/db.ts:1251](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **searchStoredItems**(`__namedParameters?`): `Promise`\<`any`\>
 
-Defined in: [offline/cache.ts:718](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L718)
+Defined in: [offline/cache.ts:718](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L718)
 
 #### Parameters
 
@@ -3236,7 +3236,7 @@ Defined in: [offline/cache.ts:718](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **setBootstrapLimitedMode**(`state`): `void`
 
-Defined in: [offline/cache.ts:1605](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1605)
+Defined in: [offline/cache.ts:1605](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1605)
 
 #### Parameters
 
@@ -3254,7 +3254,7 @@ Defined in: [offline/cache.ts:1605](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setBootstrapSnapshot**(`snapshot`): `void`
 
-Defined in: [offline/cache.ts:1574](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1574)
+Defined in: [offline/cache.ts:1574](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1574)
 
 #### Parameters
 
@@ -3272,7 +3272,7 @@ Defined in: [offline/cache.ts:1574](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setBootstrapSnapshotStatus**(`status`): `void`
 
-Defined in: [offline/cache.ts:1590](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1590)
+Defined in: [offline/cache.ts:1590](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1590)
 
 #### Parameters
 
@@ -3290,7 +3290,7 @@ Defined in: [offline/cache.ts:1590](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setCustomersLastSync**(`timestamp`): `void`
 
-Defined in: [offline/cache.ts:1777](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1777)
+Defined in: [offline/cache.ts:1777](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1777)
 
 #### Parameters
 
@@ -3308,7 +3308,7 @@ Defined in: [offline/cache.ts:1777](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setCustomerStorage**(`customers`): `Promise`\<`void`\>
 
-Defined in: [offline/customers.ts:189](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L189)
+Defined in: [offline/customers.ts:189](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L189)
 
 #### Parameters
 
@@ -3326,7 +3326,7 @@ Defined in: [offline/customers.ts:189](https://github.com/davidgebewg-sys/POS-Aw
 
 > **setInvoiceOutboxMode**(`mode`): `void`
 
-Defined in: [offline/invoiceOutbox.ts:86](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L86)
+Defined in: [offline/invoiceOutbox.ts:86](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L86)
 
 #### Parameters
 
@@ -3344,7 +3344,7 @@ Defined in: [offline/invoiceOutbox.ts:86](https://github.com/davidgebewg-sys/POS
 
 > **setItemsLastSync**(`timestamp`): `void`
 
-Defined in: [offline/cache.ts:1768](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1768)
+Defined in: [offline/cache.ts:1768](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1768)
 
 #### Parameters
 
@@ -3362,7 +3362,7 @@ Defined in: [offline/cache.ts:1768](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setLastSyncTotals**(`totals`): `void`
 
-Defined in: [offline/invoices.ts:318](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L318)
+Defined in: [offline/invoices.ts:318](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L318)
 
 #### Parameters
 
@@ -3390,7 +3390,7 @@ Defined in: [offline/invoices.ts:318](https://github.com/davidgebewg-sys/POS-Awe
 
 > **setLocalStockCache**(`cache`): `void`
 
-Defined in: [offline/stock.ts:297](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L297)
+Defined in: [offline/stock.ts:297](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L297)
 
 #### Parameters
 
@@ -3408,7 +3408,7 @@ Defined in: [offline/stock.ts:297](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **setManualOffline**(`state`): `void`
 
-Defined in: [offline/db.ts:1320](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1320)
+Defined in: [offline/db.ts:1320](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1320)
 
 #### Parameters
 
@@ -3426,7 +3426,7 @@ Defined in: [offline/db.ts:1320](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **setOpeningDialogStorage**(`data`): `void`
 
-Defined in: [offline/cache.ts:1698](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1698)
+Defined in: [offline/cache.ts:1698](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1698)
 
 #### Parameters
 
@@ -3444,7 +3444,7 @@ Defined in: [offline/cache.ts:1698](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setOpeningStorage**(`data`): `void`
 
-Defined in: [offline/cache.ts:1667](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1667)
+Defined in: [offline/cache.ts:1667](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1667)
 
 #### Parameters
 
@@ -3462,7 +3462,7 @@ Defined in: [offline/cache.ts:1667](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setPrintTemplate**(`template`): `void`
 
-Defined in: [offline/cache.ts:1896](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1896)
+Defined in: [offline/cache.ts:1896](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1896)
 
 #### Parameters
 
@@ -3480,7 +3480,7 @@ Defined in: [offline/cache.ts:1896](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setProfileBuyingPriceList**(`profile`, `buyingPriceList`): `Promise`\<`void`\>
 
-Defined in: [offline/cache.ts:1362](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1362)
+Defined in: [offline/cache.ts:1362](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1362)
 
 #### Parameters
 
@@ -3502,7 +3502,7 @@ Defined in: [offline/cache.ts:1362](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setSalesPersonsStorage**(`data`): `void`
 
-Defined in: [offline/cache.ts:1524](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1524)
+Defined in: [offline/cache.ts:1524](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1524)
 
 #### Parameters
 
@@ -3520,7 +3520,7 @@ Defined in: [offline/cache.ts:1524](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setStockCacheReady**(`ready`): `void`
 
-Defined in: [offline/stock.ts:118](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L118)
+Defined in: [offline/stock.ts:118](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L118)
 
 #### Parameters
 
@@ -3538,7 +3538,7 @@ Defined in: [offline/stock.ts:118](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **setSyncResourceState**(`state`): `Promise`\<`void`\>
 
-Defined in: [offline/sync/syncState.ts:41](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/syncState.ts#L41)
+Defined in: [offline/sync/syncState.ts:41](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/syncState.ts#L41)
 
 #### Parameters
 
@@ -3556,7 +3556,7 @@ Defined in: [offline/sync/syncState.ts:41](https://github.com/davidgebewg-sys/PO
 
 > **setSyncResourceStates**(`states`): `Promise`\<`void`\>
 
-Defined in: [offline/sync/syncState.ts:58](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/syncState.ts#L58)
+Defined in: [offline/sync/syncState.ts:58](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/syncState.ts#L58)
 
 #### Parameters
 
@@ -3574,7 +3574,7 @@ Defined in: [offline/sync/syncState.ts:58](https://github.com/davidgebewg-sys/PO
 
 > **setTaxInclusiveSetting**(`value`): `void`
 
-Defined in: [offline/cache.ts:1711](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1711)
+Defined in: [offline/cache.ts:1711](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1711)
 
 #### Parameters
 
@@ -3592,7 +3592,7 @@ Defined in: [offline/cache.ts:1711](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **setTermsAndConditions**(`terms`): `void`
 
-Defined in: [offline/cache.ts:1916](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1916)
+Defined in: [offline/cache.ts:1916](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1916)
 
 #### Parameters
 
@@ -3610,7 +3610,7 @@ Defined in: [offline/cache.ts:1916](https://github.com/davidgebewg-sys/POS-Aweso
 
 > **shouldWriteInvoiceOutbox**(): `boolean`
 
-Defined in: [offline/invoiceOutbox.ts:91](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L91)
+Defined in: [offline/invoiceOutbox.ts:91](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L91)
 
 #### Returns
 
@@ -3622,7 +3622,7 @@ Defined in: [offline/invoiceOutbox.ts:91](https://github.com/davidgebewg-sys/POS
 
 > **stageItemCatalogRows**(`items`, `scope`, `generation`): `Promise`\<`number`\>
 
-Defined in: [offline/cache.ts:500](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L500)
+Defined in: [offline/cache.ts:500](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L500)
 
 #### Parameters
 
@@ -3648,7 +3648,7 @@ Defined in: [offline/cache.ts:500](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **syncBootstrapConfigResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/bootstrapConfig.ts:98](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/bootstrapConfig.ts#L98)
+Defined in: [offline/sync/adapters/bootstrapConfig.ts:98](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/bootstrapConfig.ts#L98)
 
 #### Parameters
 
@@ -3666,7 +3666,7 @@ Defined in: [offline/sync/adapters/bootstrapConfig.ts:98](https://github.com/dav
 
 > **syncCurrencyMatrixResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/currencyMatrix.ts:39](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/currencyMatrix.ts#L39)
+Defined in: [offline/sync/adapters/currencyMatrix.ts:39](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/currencyMatrix.ts#L39)
 
 #### Parameters
 
@@ -3684,7 +3684,7 @@ Defined in: [offline/sync/adapters/currencyMatrix.ts:39](https://github.com/davi
 
 > **syncCustomersResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/customers.ts:172](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/customers.ts#L172)
+Defined in: [offline/sync/adapters/customers.ts:172](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/customers.ts#L172)
 
 #### Parameters
 
@@ -3702,7 +3702,7 @@ Defined in: [offline/sync/adapters/customers.ts:172](https://github.com/davidgeb
 
 > **syncInvoiceOutboxResource**(`callOfflineSyncMethod`): `Promise`\<\{ `acknowledged`: `number`; `consecutiveFailures`: `number`; `lastError`: `string` \| `null`; `lastSyncedAt`: `string`; `pendingCount`: `number`; `resourceId`: `string`; `status`: `string`; `watermark`: `string`; \}\>
 
-Defined in: [offline/invoiceOutbox.ts:343](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L343)
+Defined in: [offline/invoiceOutbox.ts:343](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L343)
 
 #### Parameters
 
@@ -3720,7 +3720,7 @@ Defined in: [offline/invoiceOutbox.ts:343](https://github.com/davidgebewg-sys/PO
 
 > **syncItemPricesResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/itemPrices.ts:37](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/itemPrices.ts#L37)
+Defined in: [offline/sync/adapters/itemPrices.ts:37](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/itemPrices.ts#L37)
 
 #### Parameters
 
@@ -3738,7 +3738,7 @@ Defined in: [offline/sync/adapters/itemPrices.ts:37](https://github.com/davidgeb
 
 > **syncItemsResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/items.ts:279](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/items.ts#L279)
+Defined in: [offline/sync/adapters/items.ts:279](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/items.ts#L279)
 
 #### Parameters
 
@@ -3756,7 +3756,7 @@ Defined in: [offline/sync/adapters/items.ts:279](https://github.com/davidgebewg-
 
 > **syncOfflineCashMovements**(): `Promise`\<\{ `pending`: `any`; `synced`: `number`; \}\>
 
-Defined in: [offline/cash\_movements.ts:72](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cash_movements.ts#L72)
+Defined in: [offline/cash\_movements.ts:72](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cash_movements.ts#L72)
 
 #### Returns
 
@@ -3768,7 +3768,7 @@ Defined in: [offline/cash\_movements.ts:72](https://github.com/davidgebewg-sys/P
 
 > **syncOfflineCustomers**(): `Promise`\<\{ `pending`: `any`; `synced`: `number`; \}\>
 
-Defined in: [offline/customers.ts:75](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L75)
+Defined in: [offline/customers.ts:75](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L75)
 
 #### Returns
 
@@ -3780,7 +3780,7 @@ Defined in: [offline/customers.ts:75](https://github.com/davidgebewg-sys/POS-Awe
 
 > **syncOfflineInvoices**(): `Promise`\<\{ `drafted`: `number`; `pending`: `any`; `synced`: `number`; \}\>
 
-Defined in: [offline/invoices.ts:331](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L331)
+Defined in: [offline/invoices.ts:331](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L331)
 
 #### Returns
 
@@ -3792,7 +3792,7 @@ Defined in: [offline/invoices.ts:331](https://github.com/davidgebewg-sys/POS-Awe
 
 > **syncOfflinePayments**(): `Promise`\<\{ `pending`: `any`; `synced`: `number`; \}\>
 
-Defined in: [offline/payments.ts:67](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/payments.ts#L67)
+Defined in: [offline/payments.ts:67](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/payments.ts#L67)
 
 #### Returns
 
@@ -3804,7 +3804,7 @@ Defined in: [offline/payments.ts:67](https://github.com/davidgebewg-sys/POS-Awes
 
 > **syncPaymentMethodCurrenciesResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/paymentMethodCurrencies.ts:24](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/paymentMethodCurrencies.ts#L24)
+Defined in: [offline/sync/adapters/paymentMethodCurrencies.ts:24](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/paymentMethodCurrencies.ts#L24)
 
 #### Parameters
 
@@ -3822,7 +3822,7 @@ Defined in: [offline/sync/adapters/paymentMethodCurrencies.ts:24](https://github
 
 > **syncPriceListMetaResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/bootstrapConfig.ts:145](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/bootstrapConfig.ts#L145)
+Defined in: [offline/sync/adapters/bootstrapConfig.ts:145](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/bootstrapConfig.ts#L145)
 
 #### Parameters
 
@@ -3840,7 +3840,7 @@ Defined in: [offline/sync/adapters/bootstrapConfig.ts:145](https://github.com/da
 
 > **syncPricingRulesResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/pricingRules.ts:80](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/pricingRules.ts#L80)
+Defined in: [offline/sync/adapters/pricingRules.ts:80](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/pricingRules.ts#L80)
 
 #### Parameters
 
@@ -3858,7 +3858,7 @@ Defined in: [offline/sync/adapters/pricingRules.ts:80](https://github.com/davidg
 
 > **syncStockResource**(`args`): `Promise`\<`ResourceSyncResult`\>
 
-Defined in: [offline/sync/adapters/stock.ts:55](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/adapters/stock.ts#L55)
+Defined in: [offline/sync/adapters/stock.ts:55](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/adapters/stock.ts#L55)
 
 #### Parameters
 
@@ -3876,7 +3876,7 @@ Defined in: [offline/sync/adapters/stock.ts:55](https://github.com/davidgebewg-s
 
 > **toggleManualOffline**(): `void`
 
-Defined in: [offline/db.ts:1325](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1325)
+Defined in: [offline/db.ts:1325](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1325)
 
 #### Returns
 
@@ -3888,7 +3888,7 @@ Defined in: [offline/db.ts:1325](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **updateLocalStock**(`items`): `void`
 
-Defined in: [offline/stock.ts:138](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L138)
+Defined in: [offline/stock.ts:138](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L138)
 
 #### Parameters
 
@@ -3906,7 +3906,7 @@ Defined in: [offline/stock.ts:138](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **updateLocalStockCache**(`items`, `profile?`): `void`
 
-Defined in: [offline/stock.ts:199](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L199)
+Defined in: [offline/stock.ts:199](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L199)
 
 #### Parameters
 
@@ -3928,7 +3928,7 @@ Defined in: [offline/stock.ts:199](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **updateLocalStockWithActualQuantities**(`invoiceItems`, `serverItems`): `void`
 
-Defined in: [offline/stock.ts:252](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/stock.ts#L252)
+Defined in: [offline/stock.ts:252](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/stock.ts#L252)
 
 #### Parameters
 
@@ -3950,7 +3950,7 @@ Defined in: [offline/stock.ts:252](https://github.com/davidgebewg-sys/POS-Awesom
 
 > **updateOfflineInvoicesCustomer**(`oldName`, `newName`): `Promise`\<`void`\>
 
-Defined in: [offline/customers.ts:37](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/customers.ts#L37)
+Defined in: [offline/customers.ts:37](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/customers.ts#L37)
 
 #### Parameters
 
@@ -3972,7 +3972,7 @@ Defined in: [offline/customers.ts:37](https://github.com/davidgebewg-sys/POS-Awe
 
 > **updateQueuedPayloads**(`entityType`, `updater`): `Promise`\<`void`\>
 
-Defined in: [offline/writeQueue.ts:647](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L647)
+Defined in: [offline/writeQueue.ts:647](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L647)
 
 #### Parameters
 
@@ -3994,7 +3994,7 @@ Defined in: [offline/writeQueue.ts:647](https://github.com/davidgebewg-sys/POS-A
 
 > **useSyncCoordinator**(): [`SyncCoordinator`](#synccoordinator)
 
-Defined in: [offline/sync/useSyncCoordinator.ts:8](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/useSyncCoordinator.ts#L8)
+Defined in: [offline/sync/useSyncCoordinator.ts:8](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/useSyncCoordinator.ts#L8)
 
 #### Returns
 
@@ -4006,7 +4006,7 @@ Defined in: [offline/sync/useSyncCoordinator.ts:8](https://github.com/davidgebew
 
 > **validateStockForOfflineInvoice**(`items`, `invoice?`): `object`
 
-Defined in: [offline/invoices.ts:65](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoices.ts#L65)
+Defined in: [offline/invoices.ts:65](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoices.ts#L65)
 
 #### Parameters
 
@@ -4040,7 +4040,7 @@ Defined in: [offline/invoices.ts:65](https://github.com/davidgebewg-sys/POS-Awes
 
 > **withDbTransaction**\<`T`\>(`mode`, `tableNames`, `callback`): `Promise`\<`T`\>
 
-Defined in: [offline/db.ts:707](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L707)
+Defined in: [offline/db.ts:707](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L707)
 
 #### Type Parameters
 
@@ -4072,7 +4072,7 @@ Defined in: [offline/db.ts:707](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > **withItemCatalogRefreshLock**\<`T`\>(`scope`, `task`): `Promise`\<`T`\>
 
-Defined in: [offline/cache.ts:423](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L423)
+Defined in: [offline/cache.ts:423](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L423)
 
 #### Type Parameters
 
@@ -4098,7 +4098,7 @@ Defined in: [offline/cache.ts:423](https://github.com/davidgebewg-sys/POS-Awesom
 
 ### SyncCoordinator
 
-Defined in: [offline/sync/SyncCoordinator.ts:109](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L109)
+Defined in: [offline/sync/SyncCoordinator.ts:109](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L109)
 
 Orchestrates offline background synchronisation for all registered resources.
 
@@ -4121,7 +4121,7 @@ coordinator.runTrigger("boot");
 
 > **new SyncCoordinator**(`options?`): [`SyncCoordinator`](#synccoordinator)
 
-Defined in: [offline/sync/SyncCoordinator.ts:128](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L128)
+Defined in: [offline/sync/SyncCoordinator.ts:128](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L128)
 
 ###### Parameters
 
@@ -4139,7 +4139,7 @@ Defined in: [offline/sync/SyncCoordinator.ts:128](https://github.com/davidgebewg
 
 > **getLastRunSummary**(): `any`
 
-Defined in: [offline/sync/SyncCoordinator.ts:166](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L166)
+Defined in: [offline/sync/SyncCoordinator.ts:166](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L166)
 
 ###### Returns
 
@@ -4149,7 +4149,7 @@ Defined in: [offline/sync/SyncCoordinator.ts:166](https://github.com/davidgebewg
 
 > **getResourceState**(`resourceId`): \{ `consecutiveFailures`: `number`; `cooldownMs?`: `number` \| `null`; `lastAttemptAt?`: `string` \| `null`; `lastError`: `string` \| `null`; `lastSuccessHash`: `string` \| `null`; `lastSyncedAt`: `string` \| `null`; `lastTrigger?`: [`SyncTrigger`](#synctrigger) \| `null`; `nextRetryAt?`: `string` \| `null`; `resourceId`: [`SyncResourceId`](#syncresourceid); `schemaVersion`: `string` \| `null`; `scopeSignature`: `string` \| `null`; `status`: [`SyncLifecycleState`](#synclifecyclestate); `watermark`: `string` \| `null`; \} \| `null`
 
-Defined in: [offline/sync/SyncCoordinator.ts:152](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L152)
+Defined in: [offline/sync/SyncCoordinator.ts:152](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L152)
 
 Returns a snapshot of the current state for a single resource,
 or `null` if the resource ID is not registered.
@@ -4168,7 +4168,7 @@ or `null` if the resource ID is not registered.
 
 > **getResourceStates**(): `object`[]
 
-Defined in: [offline/sync/SyncCoordinator.ts:160](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L160)
+Defined in: [offline/sync/SyncCoordinator.ts:160](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L160)
 
 Returns snapshots of the current state for all registered resources.
 
@@ -4180,7 +4180,7 @@ Returns snapshots of the current state for all registered resources.
 
 > **hasActiveRuns**(): `boolean`
 
-Defined in: [offline/sync/SyncCoordinator.ts:190](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L190)
+Defined in: [offline/sync/SyncCoordinator.ts:190](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L190)
 
 Reports actual local execution, independent of persisted lease timestamps.
 
@@ -4192,7 +4192,7 @@ Reports actual local execution, independent of persisted lease timestamps.
 
 > **hydrateResourceStates**(`states`): `void`
 
-Defined in: [offline/sync/SyncCoordinator.ts:176](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L176)
+Defined in: [offline/sync/SyncCoordinator.ts:176](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L176)
 
 Replaces in-memory resource states with the supplied values, then emits a state-change
 notification. Used to restore persisted state after a page reload.
@@ -4211,7 +4211,7 @@ notification. Used to restore persisted state after a page reload.
 
 > **runTrigger**(`trigger`): `Promise`\<`void`\>
 
-Defined in: [offline/sync/SyncCoordinator.ts:201](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/SyncCoordinator.ts#L201)
+Defined in: [offline/sync/SyncCoordinator.ts:201](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/SyncCoordinator.ts#L201)
 
 Runs all resources that subscribe to `trigger`, in priority order.
 If a run for the same trigger is already in flight, returns the existing Promise
@@ -4233,7 +4233,7 @@ The event that initiated this sync pass.
 
 ### InvoiceOutboxEntry
 
-Defined in: [offline/invoiceOutbox.ts:27](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L27)
+Defined in: [offline/invoiceOutbox.ts:27](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L27)
 
 #### Properties
 
@@ -4241,91 +4241,91 @@ Defined in: [offline/invoiceOutbox.ts:27](https://github.com/davidgebewg-sys/POS
 
 > **acknowledged\_at**: `string` \| `null`
 
-Defined in: [offline/invoiceOutbox.ts:41](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L41)
+Defined in: [offline/invoiceOutbox.ts:41](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L41)
 
 ##### client\_request\_id
 
 > **client\_request\_id**: `string`
 
-Defined in: [offline/invoiceOutbox.ts:29](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L29)
+Defined in: [offline/invoiceOutbox.ts:29](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L29)
 
 ##### created\_at
 
 > **created\_at**: `string`
 
-Defined in: [offline/invoiceOutbox.ts:34](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L34)
+Defined in: [offline/invoiceOutbox.ts:34](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L34)
 
 ##### data
 
 > **data**: `AnyRecord`
 
-Defined in: [offline/invoiceOutbox.ts:33](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L33)
+Defined in: [offline/invoiceOutbox.ts:33](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L33)
 
 ##### invoice
 
 > **invoice**: `AnyRecord`
 
-Defined in: [offline/invoiceOutbox.ts:32](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L32)
+Defined in: [offline/invoiceOutbox.ts:32](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L32)
 
 ##### invoice\_name
 
 > **invoice\_name**: `string` \| `null`
 
-Defined in: [offline/invoiceOutbox.ts:40](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L40)
+Defined in: [offline/invoiceOutbox.ts:40](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L40)
 
 ##### last\_error
 
 > **last\_error**: `string` \| `null`
 
-Defined in: [offline/invoiceOutbox.ts:39](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L39)
+Defined in: [offline/invoiceOutbox.ts:39](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L39)
 
 ##### next\_retry\_at
 
 > **next\_retry\_at**: `string` \| `null`
 
-Defined in: [offline/invoiceOutbox.ts:36](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L36)
+Defined in: [offline/invoiceOutbox.ts:36](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L36)
 
 ##### nextAttemptAt?
 
 > `optional` **nextAttemptAt?**: `string` \| `null`
 
-Defined in: [offline/invoiceOutbox.ts:37](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L37)
+Defined in: [offline/invoiceOutbox.ts:37](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L37)
 
 ##### outbox\_id?
 
 > `optional` **outbox\_id?**: `number`
 
-Defined in: [offline/invoiceOutbox.ts:28](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L28)
+Defined in: [offline/invoiceOutbox.ts:28](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L28)
 
 ##### resource?
 
 > `optional` **resource?**: `"invoice_outbox"`
 
-Defined in: [offline/invoiceOutbox.ts:30](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L30)
+Defined in: [offline/invoiceOutbox.ts:30](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L30)
 
 ##### retry\_count
 
 > **retry\_count**: `number`
 
-Defined in: [offline/invoiceOutbox.ts:38](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L38)
+Defined in: [offline/invoiceOutbox.ts:38](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L38)
 
 ##### status
 
 > **status**: [`InvoiceOutboxStatus`](#invoiceoutboxstatus)
 
-Defined in: [offline/invoiceOutbox.ts:31](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L31)
+Defined in: [offline/invoiceOutbox.ts:31](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L31)
 
 ##### updated\_at
 
 > **updated\_at**: `string`
 
-Defined in: [offline/invoiceOutbox.ts:35](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L35)
+Defined in: [offline/invoiceOutbox.ts:35](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L35)
 
 ***
 
 ### InvoiceRecoveryScope
 
-Defined in: [offline/invoiceRecovery.ts:19](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L19)
+Defined in: [offline/invoiceRecovery.ts:19](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L19)
 
 #### Properties
 
@@ -4333,19 +4333,19 @@ Defined in: [offline/invoiceRecovery.ts:19](https://github.com/davidgebewg-sys/P
 
 > `optional` **company?**: `string`
 
-Defined in: [offline/invoiceRecovery.ts:21](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L21)
+Defined in: [offline/invoiceRecovery.ts:21](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L21)
 
 ##### profile
 
 > **profile**: `string`
 
-Defined in: [offline/invoiceRecovery.ts:20](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceRecovery.ts#L20)
+Defined in: [offline/invoiceRecovery.ts:20](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceRecovery.ts#L20)
 
 ***
 
 ### OfflineQueueEntry
 
-Defined in: [offline/writeQueue.ts:23](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L23)
+Defined in: [offline/writeQueue.ts:23](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L23)
 
 #### Properties
 
@@ -4353,73 +4353,73 @@ Defined in: [offline/writeQueue.ts:23](https://github.com/davidgebewg-sys/POS-Aw
 
 > **created\_at**: `string`
 
-Defined in: [offline/writeQueue.ts:28](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L28)
+Defined in: [offline/writeQueue.ts:28](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L28)
 
 ##### entity\_type
 
 > **entity\_type**: [`OfflineEntityType`](#offlineentitytype)
 
-Defined in: [offline/writeQueue.ts:25](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L25)
+Defined in: [offline/writeQueue.ts:25](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L25)
 
 ##### idempotency\_key
 
 > **idempotency\_key**: `string`
 
-Defined in: [offline/writeQueue.ts:33](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L33)
+Defined in: [offline/writeQueue.ts:33](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L33)
 
 ##### last\_attempt\_at
 
 > **last\_attempt\_at**: `string` \| `null`
 
-Defined in: [offline/writeQueue.ts:29](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L29)
+Defined in: [offline/writeQueue.ts:29](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L29)
 
 ##### last\_error
 
 > **last\_error**: `string` \| `null`
 
-Defined in: [offline/writeQueue.ts:34](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L34)
+Defined in: [offline/writeQueue.ts:34](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L34)
 
 ##### next\_attempt\_at?
 
 > `optional` **next\_attempt\_at?**: `string` \| `null`
 
-Defined in: [offline/writeQueue.ts:30](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L30)
+Defined in: [offline/writeQueue.ts:30](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L30)
 
 ##### payload
 
 > **payload**: `AnyRecord`
 
-Defined in: [offline/writeQueue.ts:27](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L27)
+Defined in: [offline/writeQueue.ts:27](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L27)
 
 ##### queue\_id?
 
 > `optional` **queue\_id?**: `number`
 
-Defined in: [offline/writeQueue.ts:24](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L24)
+Defined in: [offline/writeQueue.ts:24](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L24)
 
 ##### resource?
 
 > `optional` **resource?**: [`OfflineEntityType`](#offlineentitytype)
 
-Defined in: [offline/writeQueue.ts:26](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L26)
+Defined in: [offline/writeQueue.ts:26](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L26)
 
 ##### retry\_count
 
 > **retry\_count**: `number`
 
-Defined in: [offline/writeQueue.ts:31](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L31)
+Defined in: [offline/writeQueue.ts:31](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L31)
 
 ##### status
 
 > **status**: [`OfflineQueueStatus`](#offlinequeuestatus)
 
-Defined in: [offline/writeQueue.ts:32](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L32)
+Defined in: [offline/writeQueue.ts:32](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L32)
 
 ***
 
 ### SyncResourceDefinition
 
-Defined in: [offline/sync/types.ts:73](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L73)
+Defined in: [offline/sync/types.ts:73](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L73)
 
 Static definition of a single sync resource. Registered in `resourceRegistry.ts`
 and consumed by `SyncCoordinator`.
@@ -4430,7 +4430,7 @@ and consumed by `SyncCoordinator`.
 
 > **fullResyncSupported**: `boolean`
 
-Defined in: [offline/sync/types.ts:89](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L89)
+Defined in: [offline/sync/types.ts:89](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L89)
 
 Whether the adapter supports full-resync (wiping and re-fetching all records).
 
@@ -4438,7 +4438,7 @@ Whether the adapter supports full-resync (wiping and re-fetching all records).
 
 > **id**: [`SyncResourceId`](#syncresourceid)
 
-Defined in: [offline/sync/types.ts:75](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L75)
+Defined in: [offline/sync/types.ts:75](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L75)
 
 Unique identifier.
 
@@ -4446,7 +4446,7 @@ Unique identifier.
 
 > **mode**: [`SyncResourceMode`](#syncresourcemode)
 
-Defined in: [offline/sync/types.ts:79](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L79)
+Defined in: [offline/sync/types.ts:79](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L79)
 
 Fetch strategy.
 
@@ -4454,7 +4454,7 @@ Fetch strategy.
 
 > **priority**: [`SyncResourcePriority`](#syncresourcepriority)
 
-Defined in: [offline/sync/types.ts:81](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L81)
+Defined in: [offline/sync/types.ts:81](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L81)
 
 Execution priority within a trigger run.
 
@@ -4462,7 +4462,7 @@ Execution priority within a trigger run.
 
 > **scope**: `"customer"` \| `"company"` \| `"global"` \| `"profile"`
 
-Defined in: [offline/sync/types.ts:77](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L77)
+Defined in: [offline/sync/types.ts:77](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L77)
 
 Data isolation boundary — determines the scope-signature used for cache invalidation.
 
@@ -4470,7 +4470,7 @@ Data isolation boundary — determines the scope-signature used for cache invali
 
 > **storageKey**: `string`
 
-Defined in: [offline/sync/types.ts:85](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L85)
+Defined in: [offline/sync/types.ts:85](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L85)
 
 IndexedDB/localStorage key prefix used by the adapter.
 
@@ -4478,7 +4478,7 @@ IndexedDB/localStorage key prefix used by the adapter.
 
 > **triggers**: [`SyncTrigger`](#synctrigger)[]
 
-Defined in: [offline/sync/types.ts:83](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L83)
+Defined in: [offline/sync/types.ts:83](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L83)
 
 Which triggers activate this resource.
 
@@ -4486,7 +4486,7 @@ Which triggers activate this resource.
 
 > `optional` **ttlMs?**: `number` \| `null`
 
-Defined in: [offline/sync/types.ts:91](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L91)
+Defined in: [offline/sync/types.ts:91](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L91)
 
 Optional TTL in milliseconds. `null` means no expiry.
 
@@ -4494,7 +4494,7 @@ Optional TTL in milliseconds. `null` means no expiry.
 
 > **watermarkType**: `"none"` \| `"timestamp"` \| `"cursor"`
 
-Defined in: [offline/sync/types.ts:87](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L87)
+Defined in: [offline/sync/types.ts:87](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L87)
 
 Watermark type used for delta syncs. `"none"` means full-resync every time.
 
@@ -4502,7 +4502,7 @@ Watermark type used for delta syncs. `"none"` means full-resync every time.
 
 ### SyncResourceState
 
-Defined in: [offline/sync/types.ts:104](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L104)
+Defined in: [offline/sync/types.ts:104](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L104)
 
 Runtime state of a single sync resource, persisted across page loads.
 Returned by `SyncCoordinator.getResourceState()` and
@@ -4519,85 +4519,85 @@ triggers full resyncs after data-model changes.
 
 > **consecutiveFailures**: `number`
 
-Defined in: [offline/sync/types.ts:111](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L111)
+Defined in: [offline/sync/types.ts:111](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L111)
 
 ##### cooldownMs?
 
 > `optional` **cooldownMs?**: `number` \| `null`
 
-Defined in: [offline/sync/types.ts:114](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L114)
+Defined in: [offline/sync/types.ts:114](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L114)
 
 ##### lastAttemptAt?
 
 > `optional` **lastAttemptAt?**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:112](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L112)
+Defined in: [offline/sync/types.ts:112](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L112)
 
 ##### lastError
 
 > **lastError**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:110](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L110)
+Defined in: [offline/sync/types.ts:110](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L110)
 
 ##### lastSuccessHash
 
 > **lastSuccessHash**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:109](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L109)
+Defined in: [offline/sync/types.ts:109](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L109)
 
 ##### lastSyncedAt
 
 > **lastSyncedAt**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:107](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L107)
+Defined in: [offline/sync/types.ts:107](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L107)
 
 ##### lastTrigger?
 
 > `optional` **lastTrigger?**: [`SyncTrigger`](#synctrigger) \| `null`
 
-Defined in: [offline/sync/types.ts:115](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L115)
+Defined in: [offline/sync/types.ts:115](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L115)
 
 ##### nextRetryAt?
 
 > `optional` **nextRetryAt?**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:113](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L113)
+Defined in: [offline/sync/types.ts:113](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L113)
 
 ##### resourceId
 
 > **resourceId**: [`SyncResourceId`](#syncresourceid)
 
-Defined in: [offline/sync/types.ts:105](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L105)
+Defined in: [offline/sync/types.ts:105](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L105)
 
 ##### schemaVersion
 
 > **schemaVersion**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:117](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L117)
+Defined in: [offline/sync/types.ts:117](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L117)
 
 ##### scopeSignature
 
 > **scopeSignature**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:116](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L116)
+Defined in: [offline/sync/types.ts:116](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L116)
 
 ##### status
 
 > **status**: [`SyncLifecycleState`](#synclifecyclestate)
 
-Defined in: [offline/sync/types.ts:106](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L106)
+Defined in: [offline/sync/types.ts:106](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L106)
 
 ##### watermark
 
 > **watermark**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:108](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L108)
+Defined in: [offline/sync/types.ts:108](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L108)
 
 ***
 
 ### SyncTriggerResourceSummary
 
-Defined in: [offline/sync/types.ts:120](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L120)
+Defined in: [offline/sync/types.ts:120](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L120)
 
 #### Properties
 
@@ -4605,37 +4605,37 @@ Defined in: [offline/sync/types.ts:120](https://github.com/davidgebewg-sys/POS-A
 
 > **error**: `string` \| `null`
 
-Defined in: [offline/sync/types.ts:125](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L125)
+Defined in: [offline/sync/types.ts:125](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L125)
 
 ##### priority
 
 > **priority**: [`SyncResourcePriority`](#syncresourcepriority)
 
-Defined in: [offline/sync/types.ts:122](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L122)
+Defined in: [offline/sync/types.ts:122](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L122)
 
 ##### resourceId
 
 > **resourceId**: [`SyncResourceId`](#syncresourceid)
 
-Defined in: [offline/sync/types.ts:121](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L121)
+Defined in: [offline/sync/types.ts:121](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L121)
 
 ##### skipped
 
 > **skipped**: `boolean`
 
-Defined in: [offline/sync/types.ts:124](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L124)
+Defined in: [offline/sync/types.ts:124](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L124)
 
 ##### status
 
 > **status**: [`SyncLifecycleState`](#synclifecyclestate)
 
-Defined in: [offline/sync/types.ts:123](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L123)
+Defined in: [offline/sync/types.ts:123](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L123)
 
 ***
 
 ### SyncTriggerRunSummary
 
-Defined in: [offline/sync/types.ts:128](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L128)
+Defined in: [offline/sync/types.ts:128](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L128)
 
 #### Properties
 
@@ -4643,13 +4643,13 @@ Defined in: [offline/sync/types.ts:128](https://github.com/davidgebewg-sys/POS-A
 
 > **bootCriticalFailures**: `number`
 
-Defined in: [offline/sync/types.ts:136](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L136)
+Defined in: [offline/sync/types.ts:136](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L136)
 
 ##### errors
 
 > **errors**: `object`[]
 
-Defined in: [offline/sync/types.ts:137](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L137)
+Defined in: [offline/sync/types.ts:137](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L137)
 
 ###### message
 
@@ -4667,49 +4667,49 @@ Defined in: [offline/sync/types.ts:137](https://github.com/davidgebewg-sys/POS-A
 
 > **failed**: `number`
 
-Defined in: [offline/sync/types.ts:134](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L134)
+Defined in: [offline/sync/types.ts:134](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L134)
 
 ##### finishedAt
 
 > **finishedAt**: `string`
 
-Defined in: [offline/sync/types.ts:131](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L131)
+Defined in: [offline/sync/types.ts:131](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L131)
 
 ##### resources
 
 > **resources**: [`SyncTriggerResourceSummary`](#synctriggerresourcesummary)[]
 
-Defined in: [offline/sync/types.ts:142](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L142)
+Defined in: [offline/sync/types.ts:142](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L142)
 
 ##### resourcesTotal
 
 > **resourcesTotal**: `number`
 
-Defined in: [offline/sync/types.ts:132](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L132)
+Defined in: [offline/sync/types.ts:132](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L132)
 
 ##### skipped
 
 > **skipped**: `number`
 
-Defined in: [offline/sync/types.ts:135](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L135)
+Defined in: [offline/sync/types.ts:135](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L135)
 
 ##### startedAt
 
 > **startedAt**: `string`
 
-Defined in: [offline/sync/types.ts:130](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L130)
+Defined in: [offline/sync/types.ts:130](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L130)
 
 ##### succeeded
 
 > **succeeded**: `number`
 
-Defined in: [offline/sync/types.ts:133](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L133)
+Defined in: [offline/sync/types.ts:133](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L133)
 
 ##### trigger
 
 > **trigger**: [`SyncTrigger`](#synctrigger)
 
-Defined in: [offline/sync/types.ts:129](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L129)
+Defined in: [offline/sync/types.ts:129](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L129)
 
 ## Type Aliases
 
@@ -4717,7 +4717,7 @@ Defined in: [offline/sync/types.ts:129](https://github.com/davidgebewg-sys/POS-A
 
 > **ApplicableItemPriceQuery** = `object`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:20](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L20)
+Defined in: [offline/repositories/ItemPriceRepository.ts:20](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L20)
 
 #### Properties
 
@@ -4725,37 +4725,37 @@ Defined in: [offline/repositories/ItemPriceRepository.ts:20](https://github.com/
 
 > `optional` **currency?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:25](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L25)
+Defined in: [offline/repositories/ItemPriceRepository.ts:25](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L25)
 
 ##### customer?
 
 > `optional` **customer?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:24](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L24)
+Defined in: [offline/repositories/ItemPriceRepository.ts:24](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L24)
 
 ##### date?
 
 > `optional` **date?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:26](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L26)
+Defined in: [offline/repositories/ItemPriceRepository.ts:26](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L26)
 
 ##### itemCode
 
 > **itemCode**: `string`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:22](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L22)
+Defined in: [offline/repositories/ItemPriceRepository.ts:22](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L22)
 
 ##### priceList
 
 > **priceList**: `string`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:21](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L21)
+Defined in: [offline/repositories/ItemPriceRepository.ts:21](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L21)
 
 ##### uom
 
 > **uom**: `string`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:23](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L23)
+Defined in: [offline/repositories/ItemPriceRepository.ts:23](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L23)
 
 ***
 
@@ -4763,7 +4763,7 @@ Defined in: [offline/repositories/ItemPriceRepository.ts:23](https://github.com/
 
 > **InvoiceOutboxMode** = `"off"` \| `"dual_write"` \| `"coordinator"`
 
-Defined in: [offline/invoiceOutbox.ts:19](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L19)
+Defined in: [offline/invoiceOutbox.ts:19](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L19)
 
 ***
 
@@ -4771,7 +4771,7 @@ Defined in: [offline/invoiceOutbox.ts:19](https://github.com/davidgebewg-sys/POS
 
 > **InvoiceOutboxStatus** = `"pending"` \| `"syncing"` \| `"retrying"` \| `"acknowledged"` \| `"dead_letter"`
 
-Defined in: [offline/invoiceOutbox.ts:20](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/invoiceOutbox.ts#L20)
+Defined in: [offline/invoiceOutbox.ts:20](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/invoiceOutbox.ts#L20)
 
 ***
 
@@ -4779,7 +4779,7 @@ Defined in: [offline/invoiceOutbox.ts:20](https://github.com/davidgebewg-sys/POS
 
 > **OfflineEntityType** = `"invoice"` \| `"customer"` \| `"payment"` \| `"cash_movement"`
 
-Defined in: [offline/writeQueue.ts:9](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L9)
+Defined in: [offline/writeQueue.ts:9](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L9)
 
 ***
 
@@ -4787,7 +4787,7 @@ Defined in: [offline/writeQueue.ts:9](https://github.com/davidgebewg-sys/POS-Awe
 
 > **OfflineItemPriceRecord** = `object`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:3](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L3)
+Defined in: [offline/repositories/ItemPriceRepository.ts:3](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L3)
 
 #### Indexable
 
@@ -4799,79 +4799,79 @@ Defined in: [offline/repositories/ItemPriceRepository.ts:3](https://github.com/d
 
 > `optional` **buying?**: `number` \| `boolean` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:11](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L11)
+Defined in: [offline/repositories/ItemPriceRepository.ts:11](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L11)
 
 ##### currency?
 
 > `optional` **currency?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:8](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L8)
+Defined in: [offline/repositories/ItemPriceRepository.ts:8](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L8)
 
 ##### customer?
 
 > `optional` **customer?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:9](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L9)
+Defined in: [offline/repositories/ItemPriceRepository.ts:9](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L9)
 
 ##### item\_code
 
 > **item\_code**: `string`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:6](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L6)
+Defined in: [offline/repositories/ItemPriceRepository.ts:6](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L6)
 
 ##### modified?
 
 > `optional` **modified?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:16](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L16)
+Defined in: [offline/repositories/ItemPriceRepository.ts:16](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L16)
 
 ##### name
 
 > **name**: `string`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:4](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L4)
+Defined in: [offline/repositories/ItemPriceRepository.ts:4](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L4)
 
 ##### price\_list
 
 > **price\_list**: `string`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:5](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L5)
+Defined in: [offline/repositories/ItemPriceRepository.ts:5](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L5)
 
 ##### price\_list\_rate?
 
 > `optional` **price\_list\_rate?**: `number` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:13](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L13)
+Defined in: [offline/repositories/ItemPriceRepository.ts:13](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L13)
 
 ##### selling?
 
 > `optional` **selling?**: `number` \| `boolean` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:12](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L12)
+Defined in: [offline/repositories/ItemPriceRepository.ts:12](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L12)
 
 ##### supplier?
 
 > `optional` **supplier?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:10](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L10)
+Defined in: [offline/repositories/ItemPriceRepository.ts:10](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L10)
 
 ##### uom?
 
 > `optional` **uom?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:7](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L7)
+Defined in: [offline/repositories/ItemPriceRepository.ts:7](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L7)
 
 ##### valid\_from?
 
 > `optional` **valid\_from?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:14](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L14)
+Defined in: [offline/repositories/ItemPriceRepository.ts:14](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L14)
 
 ##### valid\_upto?
 
 > `optional` **valid\_upto?**: `string` \| `null`
 
-Defined in: [offline/repositories/ItemPriceRepository.ts:15](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/repositories/ItemPriceRepository.ts#L15)
+Defined in: [offline/repositories/ItemPriceRepository.ts:15](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/repositories/ItemPriceRepository.ts#L15)
 
 ***
 
@@ -4879,7 +4879,7 @@ Defined in: [offline/repositories/ItemPriceRepository.ts:15](https://github.com/
 
 > **OfflinePruneResult** = `object`
 
-Defined in: [offline/db.ts:1214](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1214)
+Defined in: [offline/db.ts:1214](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1214)
 
 #### Properties
 
@@ -4887,31 +4887,31 @@ Defined in: [offline/db.ts:1214](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **invoiceOutbox**: `number`
 
-Defined in: [offline/db.ts:1215](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1215)
+Defined in: [offline/db.ts:1215](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1215)
 
 ##### localTelemetry
 
 > **localTelemetry**: `number`
 
-Defined in: [offline/db.ts:1219](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1219)
+Defined in: [offline/db.ts:1219](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1219)
 
 ##### syncState
 
 > **syncState**: `number`
 
-Defined in: [offline/db.ts:1217](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1217)
+Defined in: [offline/db.ts:1217](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1217)
 
 ##### tombstones
 
 > **tombstones**: `number`
 
-Defined in: [offline/db.ts:1218](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1218)
+Defined in: [offline/db.ts:1218](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1218)
 
 ##### writeQueue
 
 > **writeQueue**: `number`
 
-Defined in: [offline/db.ts:1216](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L1216)
+Defined in: [offline/db.ts:1216](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L1216)
 
 ***
 
@@ -4919,7 +4919,7 @@ Defined in: [offline/db.ts:1216](https://github.com/davidgebewg-sys/POS-Awesome-
 
 > **OfflineQueueStatus** = `"pending"` \| `"syncing"` \| `"failed"` \| `"draft"` \| `"dead_letter"` \| `"synced"`
 
-Defined in: [offline/writeQueue.ts:15](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L15)
+Defined in: [offline/writeQueue.ts:15](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L15)
 
 ***
 
@@ -4927,7 +4927,7 @@ Defined in: [offline/writeQueue.ts:15](https://github.com/davidgebewg-sys/POS-Aw
 
 > **SyncLifecycleState** = `"idle"` \| `"syncing"` \| `"fresh"` \| `"stale"` \| `"error"` \| `"limited"`
 
-Defined in: [offline/sync/types.ts:61](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L61)
+Defined in: [offline/sync/types.ts:61](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L61)
 
 Per-resource lifecycle state exposed to the UI:
 - `"idle"` — not yet synced in this session.
@@ -4943,7 +4943,7 @@ Per-resource lifecycle state exposed to the UI:
 
 > **SyncResourceId** = `"bootstrap_config"` \| `"price_list_meta"` \| `"currency_matrix"` \| `"payment_method_currencies"` \| `"item_groups"` \| `"offers"` \| `"items"` \| `"item_prices"` \| `"pricing_rules"` \| `"stock"` \| `"customers"` \| `"invoice_outbox"` \| `"customer_addresses"` \| `"delivery_charges"`
 
-Defined in: [offline/sync/types.ts:5](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L5)
+Defined in: [offline/sync/types.ts:5](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L5)
 
 All registered offline-sync resource identifiers.
 Each ID maps 1-to-1 with a [SyncResourceDefinition](#syncresourcedefinition) in the resource registry.
@@ -4954,7 +4954,7 @@ Each ID maps 1-to-1 with a [SyncResourceDefinition](#syncresourcedefinition) in 
 
 > **SyncResourceMode** = `"delta"` \| `"scoped"` \| `"on_demand"`
 
-Defined in: [offline/sync/types.ts:27](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L27)
+Defined in: [offline/sync/types.ts:27](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L27)
 
 How a resource is synchronised from the server:
 - `"delta"` — fetch only records changed since the last watermark.
@@ -4967,7 +4967,7 @@ How a resource is synchronised from the server:
 
 > **SyncResourcePriority** = `"boot_critical"` \| `"warm"` \| `"lazy"`
 
-Defined in: [offline/sync/types.ts:35](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L35)
+Defined in: [offline/sync/types.ts:35](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L35)
 
 Controls the order in which resources are processed within a single trigger run:
 - `"boot_critical"` — must succeed before the POS is usable offline.
@@ -4980,7 +4980,7 @@ Controls the order in which resources are processed within a single trigger run:
 
 > **SyncTrigger** = `"boot"` \| `"online_resume"` \| `"timer"` \| `"profile_change"` \| `"user_action"`
 
-Defined in: [offline/sync/types.ts:45](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/sync/types.ts#L45)
+Defined in: [offline/sync/types.ts:45](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/sync/types.ts#L45)
 
 Events that can kick off a sync run:
 - `"boot"` — app startup.
@@ -4995,7 +4995,7 @@ Events that can kick off a sync run:
 
 > `const` **db**: `any`
 
-Defined in: [offline/db.ts:51](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L51)
+Defined in: [offline/db.ts:51](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L51)
 
 ***
 
@@ -5003,7 +5003,7 @@ Defined in: [offline/db.ts:51](https://github.com/davidgebewg-sys/POS-Awesome-V1
 
 > `const` **DERIVED\_OFFLINE\_CACHE\_KEYS**: readonly `string`[]
 
-Defined in: [offline/db.ts:199](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L199)
+Defined in: [offline/db.ts:199](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L199)
 
 ***
 
@@ -5011,7 +5011,7 @@ Defined in: [offline/db.ts:199](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **initPromise**: `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:680](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L680)
+Defined in: [offline/db.ts:680](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L680)
 
 ***
 
@@ -5019,7 +5019,7 @@ Defined in: [offline/db.ts:680](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **KEY\_TABLE\_MAP**: `Record`\<`string`, `string`\>
 
-Defined in: [offline/db.ts:111](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L111)
+Defined in: [offline/db.ts:111](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L111)
 
 ***
 
@@ -5027,7 +5027,7 @@ Defined in: [offline/db.ts:111](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **memory**: `AnyRecord`
 
-Defined in: [offline/db.ts:397](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L397)
+Defined in: [offline/db.ts:397](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L397)
 
 ***
 
@@ -5035,7 +5035,7 @@ Defined in: [offline/db.ts:397](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **memoryInitPromise**: `Promise`\<`void`\> = `initPromise`
 
-Defined in: [offline/index.ts:54](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/index.ts#L54)
+Defined in: [offline/index.ts:54](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/index.ts#L54)
 
 ***
 
@@ -5043,7 +5043,7 @@ Defined in: [offline/index.ts:54](https://github.com/davidgebewg-sys/POS-Awesome
 
 > `const` **PENDING\_OFFLINE\_QUEUE\_KEYS**: readonly `string`[]
 
-Defined in: [offline/db.ts:192](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L192)
+Defined in: [offline/db.ts:192](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L192)
 
 ***
 
@@ -5051,7 +5051,7 @@ Defined in: [offline/db.ts:192](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **PERSIST\_WORKER\_READY\_TIMEOUT\_MS**: `30000` = `30_000`
 
-Defined in: [offline/db.ts:517](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L517)
+Defined in: [offline/db.ts:517](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L517)
 
 ***
 
@@ -5059,7 +5059,7 @@ Defined in: [offline/db.ts:517](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **PERSIST\_WORKER\_TIMEOUT\_MS**: `10000` = `10_000`
 
-Defined in: [offline/db.ts:516](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L516)
+Defined in: [offline/db.ts:516](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L516)
 
 ***
 
@@ -5067,7 +5067,7 @@ Defined in: [offline/db.ts:516](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **setTaxTemplate**: (`name`, `doc`) => `void` = `saveTaxTemplate`
 
-Defined in: [offline/cache.ts:1508](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/cache.ts#L1508)
+Defined in: [offline/cache.ts:1508](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/cache.ts#L1508)
 
 #### Parameters
 
@@ -5089,7 +5089,7 @@ Defined in: [offline/cache.ts:1508](https://github.com/davidgebewg-sys/POS-Aweso
 
 > `const` **STARTUP\_MEMORY\_KEYS**: readonly `string`[]
 
-Defined in: [offline/db.ts:173](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L173)
+Defined in: [offline/db.ts:173](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L173)
 
 ***
 
@@ -5097,7 +5097,7 @@ Defined in: [offline/db.ts:173](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **startupInitPromise**: `Promise`\<`void`\>
 
-Defined in: [offline/db.ts:666](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/db.ts#L666)
+Defined in: [offline/db.ts:666](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/db.ts#L666)
 
 ***
 
@@ -5105,4 +5105,4 @@ Defined in: [offline/db.ts:666](https://github.com/davidgebewg-sys/POS-Awesome-V
 
 > `const` **SYNCING\_LEASE\_MS**: `number`
 
-Defined in: [offline/writeQueue.ts:39](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b73fea195102aa658dfb4c6c1d221d727418431b/frontend/src/offline/writeQueue.ts#L39)
+Defined in: [offline/writeQueue.ts:39](https://github.com/davidgebewg-sys/POS-Awesome-V15/blob/b7114cfa77cacea5e4c3ee06b44506e902fa999a/frontend/src/offline/writeQueue.ts#L39)

@@ -107,19 +107,6 @@
 						</span>
 					</div>
 				</template>
-				<template #item.pack="{ item }">
-					{{ resolvePackLabel(item) || "-" }}
-				</template>
-				<template #item.company="{ item }">
-					{{
-						cleanPharmacyText(
-							item.brand ||
-								item.company ||
-								item.retailmind_old_pos_company_code ||
-								item.company_code,
-						) || "-"
-					}}
-				</template>
 				<template #item.item_group="{ item }">
 					{{ cleanPharmacyText(item.item_group) || "-" }}
 				</template>
@@ -138,14 +125,11 @@
 						}}
 					</span>
 				</template>
-				<template #item.rack="{ item }">
-					{{ cleanPharmacyText(item.retailmind_old_pos_rack || item.rack) || "-" }}
-				</template>
-				<template #item.pack_stock="{ item }">
-					<span :title="availableStockTitle(item)">{{ packStockLabel(item) }}</span>
-				</template>
-				<template #item.loose_stock="{ item }">
-					<span :title="availableStockTitle(item)">{{ looseStockLabel(item) }}</span>
+				<template #item.stock="{ item }">
+					<span :title="availableStockTitle(item)" data-testid="pharmacy-stock-cell">
+						{{ pieceStockLabel(item) }}
+						<em v-if="looseStockLabel(item)">({{ looseStockLabel(item) }})</em>
+					</span>
 				</template>
 				<template #item.profit="{ item }">
 					<span v-if="item.profit_display_allowed && Number.isFinite(Number(item.profit_amount))">
@@ -184,9 +168,10 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import {
 	cleanPharmacyText,
 	projectPackLooseStock,
-	resolvePackLabel,
+	projectPieceStock,
 	resolveRetailPrice,
 } from "../../../utils/pharmacyItem";
+import { getItemUOMs } from "../../../../offline/index";
 import {
 	getPharmacyItemResultId,
 	PHARMACY_ITEM_RESULTS_GRID_ID,
@@ -302,23 +287,13 @@ const searchFields = computed(() => [
 const headers = computed(() => [
 	{ title: __("Code"), key: "item_code", width: 104, sortable: false },
 	{ title: __("Product Name"), key: "item_name", minWidth: 230, sortable: false },
-	{ title: __("Pack"), key: "pack", width: 92, sortable: false },
-	{ title: __("Company"), key: "company", width: 132, sortable: false },
 	{ title: __("Group"), key: "item_group", width: 120, sortable: false },
 	{ title: __("Generic"), key: "generic", width: 145, sortable: false },
 	{ title: __("R.P"), key: "rate", width: 104, align: "end" as const, sortable: false },
-	{ title: __("Rack"), key: "rack", width: 88, sortable: false },
 	{
-		title: __("Pack Stock"),
-		key: "pack_stock",
-		width: 92,
-		align: "end" as const,
-		sortable: false,
-	},
-	{
-		title: __("Loose"),
-		key: "loose_stock",
-		width: 82,
+		title: __("Stock"),
+		key: "stock",
+		width: 190,
 		align: "end" as const,
 		sortable: false,
 	},
@@ -363,15 +338,15 @@ const activeResultAnnouncement = computed(() => {
 	);
 	if (index < 0) return __("No item selected");
 	const item = tableItems.value[index] || {};
-	const stock = projectPackLooseStock(item);
+	const loose = looseStockLabel(item);
+	const stock = `${pieceStockLabel(item)}${loose ? ` (${loose})` : ""}`;
 	const name = cleanPharmacyText(item.item_name) || String(item.item_code || "");
-	const pack = resolvePackLabel(item) || "-";
 	const rate = props.formatCurrency(
 		resolveRetailPrice(item),
 		priceCurrency(item),
 		props.ratePrecision(resolveRetailPrice(item)),
 	);
-	return `${index + 1} ${__("of")} ${tableItems.value.length}, ${name}, ${__("code")} ${item.item_code}, ${__("pack")} ${pack}, ${__("price")} ${rate}, ${__("available")} ${props.formatNumber(stock.availableQty, 4)} ${stock.uom}`;
+	return `${index + 1} ${__("of")} ${tableItems.value.length}, ${name}, ${__("code")} ${item.item_code}, ${__("price")} ${rate}, ${__("available")} ${stock}`;
 });
 
 const priceCurrency = (item: Record<string, any>) =>
@@ -381,16 +356,19 @@ const priceCurrency = (item: Record<string, any>) =>
 	props.selectedCurrency ||
 	props.posProfile?.currency;
 
-const packStockLabel = (item: Record<string, any>) => {
-	const stock = projectPackLooseStock(item);
-	return stock.canSplit
-		? props.formatNumber(stock.packQty, 0)
-		: `${props.formatNumber(stock.availableQty, 4)} ${stock.uom}`;
+// Alternates carry only their stock UOM, so fall back to the till's cached conversions.
+const pieceStock = (item: Record<string, any>) =>
+	projectPieceStock(item, getItemUOMs(item?.item_code));
+
+const pieceStockLabel = (item: Record<string, any>) => {
+	const stock = pieceStock(item);
+	return `${props.formatNumber(stock.qty, Number.isInteger(stock.qty) ? 0 : 4)} ${stock.uom}`;
 };
 
 const looseStockLabel = (item: Record<string, any>) => {
-	const stock = projectPackLooseStock(item);
-	return stock.canSplit ? props.formatNumber(stock.looseQty, 4) : "-";
+	const stock = pieceStock(item);
+	if (!stock.looseQty) return "";
+	return `${props.formatNumber(stock.looseQty, Number.isInteger(stock.looseQty) ? 0 : 3)} ${stock.looseUom}`;
 };
 
 const availableStockTitle = (item: Record<string, any>) => {

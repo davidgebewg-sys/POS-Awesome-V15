@@ -140,14 +140,10 @@ test.describe("Counter Grid shell", () => {
 		for (const heading of [
 			"Code",
 			"Product Name",
-			"Pack",
-			"Company",
 			"Group",
 			"Generic",
 			"R.P",
-			"Rack",
-			"Pack Stock",
-			"Loose",
+			"Stock",
 		]) {
 			expect(headings).toContain(heading);
 		}

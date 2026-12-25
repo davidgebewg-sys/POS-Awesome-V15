@@ -409,7 +409,7 @@ export default {
 		);
 		const counterItemSearchSubtitle = computed(() => {
 			const source = counterAlternateRequest.value;
-			if (!source) return __("Search name, code, barcode, generic, company, pack or rack");
+			if (!source) return __("Search name, code, barcode or generic");
 			return `${source.item_name || source.item_code} | ${__("Requested quantity")} ${source.qty}`;
 		});
 		const counterAuxiliaryOpen = computed(

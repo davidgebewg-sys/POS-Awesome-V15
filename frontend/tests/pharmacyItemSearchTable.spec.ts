@@ -259,6 +259,32 @@ describe("PharmacyItemSearchTable active result", () => {
 		).toBe("No matching items for panadol");
 	});
 
+	it("shows one Stock column and announces stock in pieces", async () => {
+		const wrapper = mountTable({
+			displayedItems: [
+				{
+					item_code: "02017",
+					item_name: "PARACETAMOL",
+					actual_qty: 33,
+					stock_uom: "Unit/Tab",
+					item_uoms: [
+						{ uom: "Unit/Tab", conversion_factor: 1 },
+						{ uom: "Piece", conversion_factor: 16 },
+					],
+				},
+			],
+		});
+		await flushPromises();
+		const keys = wrapper
+			.findComponent(VDataTableVirtualStub)
+			.props("headers")
+			.map((header: any) => header.key);
+		expect(keys).toEqual(["item_code", "item_name", "item_group", "generic", "rate", "stock"]);
+		expect(
+			wrapper.get('[data-testid="pharmacy-search-announcement"]').text(),
+		).toContain("available 2 Piece (1 Unit/Tab)");
+	});
+
 	it("renders alternate context, empty reasons, back navigation, and authorized profit columns", async () => {
 		const wrapper = mountTable({
 			mode: "alternates",

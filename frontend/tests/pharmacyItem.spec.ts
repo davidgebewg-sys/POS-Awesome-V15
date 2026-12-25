@@ -5,6 +5,7 @@ import {
 	filterPharmacySearchItems,
 	pharmacySearchFieldValue,
 	projectPackLooseStock,
+	projectPieceStock,
 	resolvePackLabel,
 } from "../src/posapp/utils/pharmacyItem";
 
@@ -56,6 +57,45 @@ describe("pharmacy item projections", () => {
 			availableQty: -2,
 			uom: "Nos",
 		});
+	});
+
+	it.each([
+		[48, "Unit/Tab", 25, 1, "Piece", 23],
+		[50, "Unit/Tab", 25, 2, "Piece", 0],
+		[23, "Unit/Tab", 25, 0, "Piece", 23],
+		[0, "Unit/Tab", 25, 0, "Piece", 0],
+		[3, "Unit/Tab", 1, 3, "Piece", 0],
+		[-5, "Unit/Tab", 25, -5, "Unit/Tab", 0],
+		[7, "Unit/Tab", null, 7, "Unit/Tab", 0],
+	])("shows %s %s (pack %s) in pieces", (qty, uom, pack, whole, shown, loose) => {
+		const item = {
+			actual_qty: qty,
+			stock_uom: uom,
+			item_uoms: [
+				{ uom, conversion_factor: 1 },
+				...(pack ? [{ uom: "Piece", conversion_factor: pack }] : []),
+			],
+		};
+		expect(projectPieceStock(item)).toMatchObject({
+			qty: whole,
+			uom: shown,
+			looseQty: loose,
+		});
+	});
+
+	it("handles piece-stocked items and cached conversions", () => {
+		const uoms = [
+			{ uom: "Piece", conversion_factor: 1 },
+			{ uom: "Unit/Tab", conversion_factor: 0.333333333 },
+		];
+		const piece = { stock_uom: "Piece", item_uoms: uoms };
+		expect(projectPieceStock({ ...piece, actual_qty: 4 })).toMatchObject({ qty: 4, uom: "Piece", looseQty: 0 });
+		expect(projectPieceStock({ ...piece, actual_qty: 2.666666667 })).toMatchObject({ qty: 2, looseQty: 2 });
+		expect(
+			projectPieceStock({ available_qty: 33, stock_uom: "Unit/Tab", item_uoms: [{ uom: "Unit/Tab", conversion_factor: 1 }] }, [
+				{ uom: "Piece", conversion_factor: 16 },
+			]),
+		).toMatchObject({ qty: 2, uom: "Piece", looseQty: 1 });
 	});
 
 	it("builds field-specific searchable pharmacy text", () => {

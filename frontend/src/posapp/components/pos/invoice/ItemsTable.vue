@@ -1101,7 +1101,8 @@ const handleDiscountAmountUpdate = (item: any, newDiscount: any) => {
 
 const handleRowClick = (event: any, item: any) => {
 	rememberSelectedRow(getItemIndex(item));
-	if (isEditableElement(event.target as HTMLElement)) {
+	// Counter Grid: a click only selects the line; history opens from its button or F12.
+	if (props.counterGrid || isEditableElement(event.target as HTMLElement)) {
 		return;
 	}
 	openItemHistory(item);

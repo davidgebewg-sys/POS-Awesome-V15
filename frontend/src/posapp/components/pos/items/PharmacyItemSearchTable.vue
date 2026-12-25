@@ -107,9 +107,6 @@
 						</span>
 					</div>
 				</template>
-				<template #item.item_group="{ item }">
-					{{ cleanPharmacyText(item.item_group) || "-" }}
-				</template>
 				<template #item.generic="{ item }">
 					{{ cleanPharmacyText(item.retailmind_old_pos_generic_name || item.generic_name) || "-" }}
 				</template>
@@ -126,9 +123,14 @@
 					</span>
 				</template>
 				<template #item.stock="{ item }">
-					<span :title="availableStockTitle(item)" data-testid="pharmacy-stock-cell">
-						{{ pieceStockLabel(item) }}
-						<em v-if="looseStockLabel(item)">({{ looseStockLabel(item) }})</em>
+					<span
+						:title="availableStockTitle(item)"
+						:class="['pharmacy-stock', `pharmacy-stock--${pieceStockLevel(pieceStock(item))}`]"
+						data-testid="pharmacy-stock-cell"
+					>
+						<template v-for="(part, index) in stockParts(item)" :key="part.uom">
+							{{ index ? ` ${__("and")} ` : "" }}<b>{{ part.qty }}</b> {{ part.uom }}
+						</template>
 					</span>
 				</template>
 				<template #item.profit="{ item }">
@@ -168,6 +170,8 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import {
 	cleanPharmacyText,
 	projectPackLooseStock,
+	pieceStockLevel,
+	pieceStockParts,
 	projectPieceStock,
 	resolveRetailPrice,
 } from "../../../utils/pharmacyItem";
@@ -287,13 +291,12 @@ const searchFields = computed(() => [
 const headers = computed(() => [
 	{ title: __("Code"), key: "item_code", width: 104, sortable: false },
 	{ title: __("Product Name"), key: "item_name", minWidth: 230, sortable: false },
-	{ title: __("Group"), key: "item_group", width: 120, sortable: false },
-	{ title: __("Generic"), key: "generic", width: 145, sortable: false },
+	{ title: __("Generic"), key: "generic", width: 200, sortable: false },
 	{ title: __("R.P"), key: "rate", width: 104, align: "end" as const, sortable: false },
 	{
 		title: __("Stock"),
 		key: "stock",
-		width: 190,
+		width: 240,
 		align: "end" as const,
 		sortable: false,
 	},
@@ -338,8 +341,7 @@ const activeResultAnnouncement = computed(() => {
 	);
 	if (index < 0) return __("No item selected");
 	const item = tableItems.value[index] || {};
-	const loose = looseStockLabel(item);
-	const stock = `${pieceStockLabel(item)}${loose ? ` (${loose})` : ""}`;
+	const stock = stockLabel(item);
 	const name = cleanPharmacyText(item.item_name) || String(item.item_code || "");
 	const rate = props.formatCurrency(
 		resolveRetailPrice(item),
@@ -360,16 +362,16 @@ const priceCurrency = (item: Record<string, any>) =>
 const pieceStock = (item: Record<string, any>) =>
 	projectPieceStock(item, getItemUOMs(item?.item_code));
 
-const pieceStockLabel = (item: Record<string, any>) => {
-	const stock = pieceStock(item);
-	return `${props.formatNumber(stock.qty, Number.isInteger(stock.qty) ? 0 : 4)} ${stock.uom}`;
-};
+const stockParts = (item: Record<string, any>) =>
+	pieceStockParts(pieceStock(item)).map(({ qty, uom }) => ({
+		qty: props.formatNumber(qty, Number.isInteger(qty) ? 0 : 3),
+		uom: __(uom),
+	}));
 
-const looseStockLabel = (item: Record<string, any>) => {
-	const stock = pieceStock(item);
-	if (!stock.looseQty) return "";
-	return `${props.formatNumber(stock.looseQty, Number.isInteger(stock.looseQty) ? 0 : 3)} ${stock.looseUom}`;
-};
+const stockLabel = (item: Record<string, any>) =>
+	stockParts(item)
+		.map(({ qty, uom }) => `${qty} ${uom}`)
+		.join(` ${__("and")} `);
 
 const availableStockTitle = (item: Record<string, any>) => {
 	const stock = projectPackLooseStock(item);
@@ -628,6 +630,52 @@ defineExpose({ tableRef, syncRenderedHighlight, focusActiveResult });
 	display: flex;
 	flex: 1 1 auto;
 	min-height: 0;
+}
+
+.pharmacy-stock {
+	display: inline-block;
+	padding: 2px 8px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.pharmacy-stock b {
+	font-weight: 800;
+}
+
+.pharmacy-stock--in {
+	border-color: #15803d;
+	background: #dcfce7;
+	color: #14532d;
+}
+
+.pharmacy-stock--loose {
+	border-color: #b45309;
+	background: #fef3c7;
+	color: #713f12;
+}
+
+.pharmacy-stock--none {
+	padding-inline: 0;
+	color: var(--pos-text-secondary);
+}
+
+.pharmacy-stock--none b {
+	font-weight: 500;
+}
+
+:global([data-theme="dark"] .pharmacy-stock--in) {
+	border-color: #22a35a;
+	background: #0f4a2c;
+	color: #d9ffe6;
+}
+
+:global([data-theme="dark"] .pharmacy-stock--loose) {
+	border-color: #f59e0b;
+	background: #5a3a06;
+	color: #ffedc2;
 }
 
 .pharmacy-alternate-empty {

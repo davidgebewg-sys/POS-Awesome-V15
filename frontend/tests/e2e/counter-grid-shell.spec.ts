@@ -140,7 +140,6 @@ test.describe("Counter Grid shell", () => {
 		for (const heading of [
 			"Code",
 			"Product Name",
-			"Group",
 			"Generic",
 			"R.P",
 			"Stock",

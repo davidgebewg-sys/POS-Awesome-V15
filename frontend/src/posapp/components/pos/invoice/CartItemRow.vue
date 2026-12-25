@@ -43,10 +43,13 @@
 					>
 						<v-chip
 							v-if="item.has_batch_no"
-							:color="item.batch_no ? 'info' : 'error'"
-							size="x-small"
+							:color="batchChipColor"
+							:size="presentation === 'retail' ? 'x-small' : 'default'"
 							variant="tonal"
-							class="posa-cart-item-row__tracking-chip"
+							class="posa-cart-item-row__tracking-chip posa-cart-item-row__batch-chip"
+							data-test="cart-batch-chip"
+							:title="batchChipTitle"
+							:aria-label="batchChipTitle"
 							prepend-icon="mdi-package-variant-closed"
 							role="button"
 							tabindex="0"
@@ -54,7 +57,13 @@
 							@keydown.enter.stop.prevent="$emit('open-batch-serial', item)"
 							@keydown.space.stop.prevent="$emit('open-batch-serial', item)"
 						>
-							{{ item.batch_no ? `${__("Batch")}: ${item.batch_no}` : __("Select Batch") }}
+							<template v-if="item.batch_no">
+								<span class="posa-cart-item-row__batch-no">{{ __("Batch") }}: <strong>{{ item.batch_no }}</strong></span>
+								<span v-if="batchExpiryLabel" class="posa-cart-item-row__batch-expiry">
+									{{ __("Exp") }} <strong>{{ batchExpiryLabel }}</strong>
+								</span>
+							</template>
+							<template v-else>{{ __("Select Batch") }}</template>
 							<v-icon end size="x-small">mdi-pencil</v-icon>
 						</v-chip>
 						<v-chip
@@ -454,6 +463,7 @@ import { parseBooleanSetting } from "../../../utils/stock";
 import RowReorderHandle from "../../ui/RowReorderHandle.vue";
 import { getCartGridCellId, getCartGridRowId } from "../../../utils/cartFieldFocus";
 import { normalizeCartEditQuantity } from "../../../utils/cartQuantity";
+import { formatBatchExpiry, isBatchExpiringSoon } from "../../../utils/batchExpiry";
 import { getItemLossRisk, resolveSaleFloorPolicy } from "../../../utils/lossPrevention";
 
 defineOptions({
@@ -559,10 +569,12 @@ const memoDeps = computed(() => {
 		props.item.valuation_rate,
 		props.item.manufacturing_cost,
 		props.item.uom,
+		props.item.item_uoms?.length,
 		props.item.item_name,
 		props.item.name_overridden,
 		props.item.pricing_rule_badge,
 		props.item.batch_no_is_expired,
+		props.item.batch_no_expiry_date,
 		props.item.batch_no,
 		props.item.has_batch_no,
 		props.item.has_serial_no,
@@ -596,6 +608,17 @@ const memoDeps = computed(() => {
 });
 
 const qtyLength = computed(() => String(Math.abs(props.item.qty || 0)).replace(".", "").length);
+
+const batchExpiryLabel = computed(() => formatBatchExpiry(props.item.batch_no_expiry_date));
+const batchChipColor = computed(() => {
+	if (!props.item.batch_no || props.item.batch_no_is_expired) return "error";
+	return isBatchExpiringSoon(props.item.batch_no_expiry_date) ? "warning" : "info";
+});
+const batchChipTitle = computed(() => {
+	if (!props.item.batch_no) return __("Select Batch");
+	const expiry = batchExpiryLabel.value ? `, ${__("Exp")} ${batchExpiryLabel.value}` : "";
+	return `${__("Batch")}: ${props.item.batch_no}${expiry}. ${__("Tap to change")}`;
+});
 
 const requiredSerialCount = computed(() => {
 	const qty = Number(props.item.qty || 0);
@@ -1182,6 +1205,26 @@ td[data-column-key="item_name"] {
 	cursor: pointer;
 }
 
+.posa-cart-item-row__batch-chip {
+	height: auto !important;
+	min-height: 30px;
+	padding-block: 4px;
+	border: 1px solid currentColor;
+	border-radius: 6px !important;
+	font-size: 0.85rem;
+	white-space: normal;
+}
+
+.posa-cart-item-row__batch-chip :deep(.v-chip__content) {
+	flex-wrap: wrap;
+	column-gap: 10px;
+}
+
+.posa-cart-item-row__batch-no,
+.posa-cart-item-row__batch-expiry {
+	overflow-wrap: anywhere;
+}
+
 .posa-cart-table__delete-btn,
 .posa-cart-table__expand-btn {
 	min-width: 36px !important;
@@ -1229,6 +1272,7 @@ td[data-column-key="item_name"] {
 .posa-cart-item-row--retail .posa-cart-item-row__item-cell > .v-chip { max-width: 24px; flex-shrink: 0; }
 .posa-cart-item-row--retail .posa-cart-item-row__tracking-stack { flex: 0 0 auto; margin: 0; order: initial; }
 .posa-cart-item-row--retail .posa-cart-item-row__tracking-chip { width: 24px; padding-inline: 4px; }
+.posa-cart-item-row--retail .posa-cart-item-row__batch-chip { min-height: 0; height: 20px !important; padding-block: 0; border: 0; white-space: nowrap; }
 .posa-cart-item-row--retail .posa-cart-item-row__item-cell .v-btn { flex-shrink: 0; }
 .posa-cart-item-row--retail .posa-cart-table__qty-input-shell {
 	display: flex;

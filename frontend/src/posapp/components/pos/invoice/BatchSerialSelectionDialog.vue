@@ -24,7 +24,7 @@
 						<div>
 							<div class="text-subtitle-2">{{ __("Batch allocation") }}</div>
 							<div class="text-caption text-medium-emphasis">
-								{{ __("Enter the stock quantity to take from each batch.") }}
+								{{ __("Tap a batch to use it, or enter quantities to split across batches.") }}
 							</div>
 						</div>
 						<v-spacer />
@@ -43,7 +43,17 @@
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="batch in batchOptions" :key="batch.batch_no">
+							<tr
+								v-for="batch in batchOptions"
+								:key="batch.batch_no"
+								class="posa-batch-option"
+								:class="{ 'posa-batch-option--selected': selectedBatchNos.has(batch.batch_no) }"
+								data-test="batch-option"
+								tabindex="0"
+								@click="useOnlyBatch(batch)"
+								@keydown.enter.self.prevent="useOnlyBatch(batch)"
+								@keydown.space.self.prevent="useOnlyBatch(batch)"
+							>
 								<td>
 									<div>{{ batch.batch_no }}</div>
 									<div
@@ -54,8 +64,8 @@
 									</div>
 								</td>
 								<td>{{ getBatchAvailableQty(batch) }}</td>
-								<td>{{ batch.expiry_date || "-" }}</td>
-								<td>
+								<td>{{ formatBatchExpiry(batch.expiry_date) || batch.expiry_date || "-" }}</td>
+								<td @click.stop>
 									<v-text-field
 										:model-value="workingAllocations[batch.batch_no] || ''"
 										type="number"
@@ -142,6 +152,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { getDisplayableBatchOptions } from "../../../composables/pos/shared/useBatchSerial";
+import { formatBatchExpiry } from "../../../utils/batchExpiry";
 import {
 	allocateBatchStockQty,
 	batchAllocationEpsilon,
@@ -292,6 +303,15 @@ const setAllocation = (batchNo: string, value: any) => {
 	syncSerialSelection();
 };
 
+/** Moves the whole line to one batch. A shortfall stays visible in the allocated total. */
+const useOnlyBatch = (batch: any) => {
+	const stockQty = props.isReturnInvoice
+		? requiredQuantity.value
+		: Math.min(requiredQuantity.value, getBatchAvailableQty(batch));
+	workingAllocations.value = stockQty > 0 ? { [batch.batch_no]: stockQty } : {};
+	syncSerialSelection();
+};
+
 const autoAllocate = () => {
 	const result = allocateBatchStockQty(batchOptions.value, requiredQuantity.value);
 	workingAllocations.value = Object.fromEntries(
@@ -357,6 +377,20 @@ const save = () => {
 
 .posa-batch-serial-dialog :deep(.v-card-title) {
 	background: var(--pos-surface-variant, rgba(25, 118, 210, 0.08));
+}
+
+.posa-batch-serial-dialog :deep(.v-card-title) > div {
+	min-width: 0;
+	white-space: normal;
+}
+
+.posa-batch-option {
+	cursor: pointer;
+}
+
+.posa-batch-option--selected > td {
+	background: color-mix(in srgb, var(--pos-primary, #1976d2) 16%, transparent);
+	font-weight: 600;
 }
 
 .posa-batch-allocation-table__qty {

@@ -5,6 +5,7 @@ import {
 import { useDiscounts } from "../../../composables/pos/shared/useDiscounts";
 import { resolvePosDocumentDoctype } from "../../../utils/posDocumentMode";
 import { parseBooleanSetting } from "../../../utils/stock";
+import { hydrate_loaded_item_tracking } from "./item_updates";
 import { resolvePricingRuleName } from "./pricing_rule_names";
 
 declare const __: (_text: string, _args?: any[]) => string;
@@ -307,6 +308,12 @@ export async function load_invoice(
 
 		if (manualSnapshots.length && context._restoreManualSnapshots) {
 			context._restoreManualSnapshots(context.items, manualSnapshots);
+		}
+
+		// Not awaited: the cart opens at once and its batch tags and UOMs follow.
+		// Returns against an invoice keep the original sale's batch and UOM.
+		if (!(data.is_return && data.return_against)) {
+			void hydrate_loaded_item_tracking(context, context.items);
 		}
 	}
 

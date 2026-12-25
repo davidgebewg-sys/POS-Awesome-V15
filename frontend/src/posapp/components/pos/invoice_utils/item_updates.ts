@@ -167,6 +167,68 @@ export async function prepareCartPriceListChange(context: any, priceList: string
 	};
 }
 
+/**
+ * Saved carts and drafts come back without the item's UOMs or batch tracking, which hides the
+ * batch tag and disables the UOM picker. Reload those only: saved prices and batches stay as they are.
+ */
+export async function hydrate_loaded_item_tracking(context: any, items: any[]) {
+	const targets = (items || []).filter((item) => item?.item_code);
+	if (!targets.length || !context.pos_profile || isOffline()) return;
+
+	try {
+		const response = await frappe.call({
+			method: "posawesome.posawesome.api.items.get_items_details",
+			args: {
+				pos_profile: JSON.stringify(context.pos_profile),
+				items_data: JSON.stringify(
+					targets.map(({ item_code, posa_row_id, uom, warehouse }) => ({
+						item_code,
+						posa_row_id,
+						uom,
+						warehouse,
+					})),
+				),
+				price_list: context.get_price_list?.() ?? null,
+			},
+		});
+		const details = new Map<string, any>(
+			(response?.message || []).map((row: any) => [row?.posa_row_id || row?.item_code, row]),
+		);
+
+		for (const target of targets) {
+			const detail = details.get(target.posa_row_id || target.item_code);
+			// The cart may have moved on to another sale while this was loading.
+			const item = context.items?.find(
+				(row: any) =>
+					row?.posa_row_id === target.posa_row_id && row?.item_code === target.item_code,
+			);
+			if (!detail || !item) continue;
+
+			item.has_batch_no = detail.has_batch_no;
+			item.has_serial_no = detail.has_serial_no;
+			item.allow_negative_stock = detail.allow_negative_stock;
+			item.batch_no_data = detail.batch_no_data || [];
+			item.serial_no_data = detail.serial_no_data || [];
+			if (detail.item_uoms?.length) item.item_uoms = detail.item_uoms;
+
+			if (!item.has_batch_no) continue;
+			if (item.batch_no) {
+				const batch = item.batch_no_data.find((row: any) => row?.batch_no === item.batch_no);
+				if (batch) {
+					item.batch_no_expiry_date = batch.expiry_date;
+					item.batch_no_is_expired = Boolean(batch.is_expired);
+				}
+			} else if (context.pos_profile.posa_auto_set_batch && item.batch_no_data.length) {
+				context.set_batch_qty?.(item, null, false);
+			}
+		}
+		context.invoiceStore?.touch?.();
+		context.forceUpdate?.();
+	} catch (error) {
+		console.error("Error loading batches and UOMs for the saved cart:", error);
+	}
+}
+
 export async function update_items_details(context: any, items: any[]) {
 	if (!items?.length) return;
 	if (!context.pos_profile) return;
@@ -436,11 +498,19 @@ export function _applyItemDetailPayload(
 		context.price_list_currency = data.price_list_currency;
 	}
 
-	if (data.uom) {
+	// Cached or slow replies can predate a switch made in the cart. Keep the cashier's choice.
+	const staleUom = Boolean(
+		item._uom_calc_token && item.uom && data.uom && data.uom !== item.uom,
+	);
+	const chosenBatch =
+		item._batch_serial_assignment_source === "manual" ? item.batch_no : null;
+	const manualRate = item._manual_rate_set === true && item._manual_rate_set_from_uom !== true;
+
+	if (data.uom && !staleUom) {
 		item.stock_uom = data.stock_uom;
 		item.uom = data.uom;
 	}
-	if (data.conversion_factor) {
+	if (data.conversion_factor && !staleUom) {
 		item.conversion_factor = data.conversion_factor;
 	}
 
@@ -458,7 +528,7 @@ export function _applyItemDetailPayload(
 		}
 	}
 
-	if (data.uom) {
+	if (data.uom && !staleUom) {
 		item.uom = data.uom;
 	}
 
@@ -470,7 +540,7 @@ export function _applyItemDetailPayload(
 			data.locked_price === "1";
 	item.description = data.description;
 	item.item_tax_template = data.item_tax_template;
-	if (!lockReturnPricing) {
+	if (!lockReturnPricing && !manualRate && !staleUom) {
 		item.discount_percentage = data.discount_percentage;
 	}
 	item.warehouse = data.warehouse || item.warehouse;
@@ -480,7 +550,7 @@ export function _applyItemDetailPayload(
 	if (data.serial_no !== undefined && data.serial_no !== null) {
 		item.serial_no = data.serial_no;
 	}
-	item.batch_no = data.batch_no;
+	item.batch_no = chosenBatch || data.batch_no;
 	item.is_stock_item = data.is_stock_item;
 	item.is_fixed_asset = data.is_fixed_asset;
 	item.allow_alternative_item = data.allow_alternative_item;
@@ -517,7 +587,7 @@ export function _applyItemDetailPayload(
 
 	if (data.barcode) item.barcode = data.barcode;
 	if (data.brand) item.brand = data.brand;
-	if (data.batch_no) item.batch_no = data.batch_no;
+	if (data.batch_no && !chosenBatch) item.batch_no = data.batch_no;
 	if (data.serial_no_data) item.serial_no_data = data.serial_no_data;
 	if (data.batch_no_data) item.batch_no_data = data.batch_no_data;
 
@@ -538,8 +608,7 @@ export function _applyItemDetailPayload(
 		if (context.set_batch_qty) context.set_batch_qty(item, null, false);
 	}
 
-	const manualRate = item._manual_rate_set === true && item._manual_rate_set_from_uom !== true;
-	if (!item.locked_price && !manualRate && !hasMissingPriceListRate(item)) {
+	if (!item.locked_price && !manualRate && !staleUom && !hasMissingPriceListRate(item)) {
 		if (forceUpdate || !item.base_rate) {
 			const plcConversionRate = context._getPlcConversionRate
 				? context._getPlcConversionRate()
@@ -580,6 +649,7 @@ export function _applyItemDetailPayload(
 	if (
 		!item.locked_price &&
 		!manualRate &&
+		!staleUom &&
 		!hasMissingPriceListRate(item) &&
 		!hasExistingDiscount &&
 		Number.isFinite(incomingDiscountPct) &&

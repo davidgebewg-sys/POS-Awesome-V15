@@ -100,4 +100,37 @@ describe("useDiscounts offer price enforcement", () => {
 			}),
 		);
 	});
+
+	describe("profile maximum on line discounts", () => {
+		const edit = (field: string, value: number, max: unknown, overrides = {}) => {
+			const context: any = { ...makeContext(), ...overrides };
+			context.pos_profile = { currency: "USD", posa_max_discount_allowed: max };
+			const item: any = makeOfferItem({ qty: 2, _offer_constraints: undefined });
+			useDiscounts().calcPrices(item, value, { target: { id: field } }, context);
+			return item;
+		};
+		const limited = expect.objectContaining({ title: "Discount limited by POS Profile" });
+
+		it.each(["discount_percentage", "discount_amount"])("caps %s", (field) => {
+			const item = edit(field, 95, 70);
+			expect(item.discount_percentage).toBeCloseTo(70);
+			expect(item.discount_amount).toBeCloseTo(70);
+			expect(item.rate).toBeCloseTo(30);
+			expect(item.amount).toBeCloseTo(60);
+			expect(toastShow).toHaveBeenCalledWith(limited);
+		});
+
+		it.each(["discount_percentage", "discount_amount"])(
+			"accepts %s at the limit without a warning",
+			(field) => {
+				expect(edit(field, 70, 70).rate).toBeCloseTo(30);
+				expect(toastShow).not.toHaveBeenCalled();
+			},
+		);
+
+		it.each([0, undefined])("leaves discounts unlimited when the maximum is %s", (max) => {
+			expect(edit("discount_percentage", 95, max).rate).toBeCloseTo(5);
+			expect(toastShow).not.toHaveBeenCalled();
+		});
+	});
 });

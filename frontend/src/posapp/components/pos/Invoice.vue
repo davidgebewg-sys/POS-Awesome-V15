@@ -5,13 +5,14 @@
 		:class="{ 'invoice-shell--counter-grid': isCounterGridPresentation, 'invoice-shell--retail': isRetailPresentation }"
 		:data-testid="isCounterGridPresentation ? 'counter-grid-invoice' : 'classic-invoice'"
 	>
-		<v-alert v-if="cartRecoveryError" type="error" variant="tonal" data-test="cart-recovery-error">{{ cartRecoveryError }}</v-alert>
-		<v-alert v-else-if="cartRecoveryMessage" type="info" variant="tonal" closable @click:close="cartRecoveryMessage = ''">{{ cartRecoveryMessage }}</v-alert>
+		<v-alert v-if="cartRecoveryError" type="error" variant="tonal" density="compact" class="invoice-notice" data-test="cart-recovery-error">{{ cartRecoveryError }}</v-alert>
+		<v-alert v-else-if="cartRecoveryMessage" type="info" variant="tonal" density="compact" closable class="invoice-notice" data-test="cart-recovery-message" @click:close="cartRecoveryMessage = ''">{{ cartRecoveryMessage }}</v-alert>
 		<SavedCartRecovery
 			:candidates="cartRecoveryCandidates"
 			:warning="cartRecoveryReviewWarning"
 			:busy="cartRecoveryBusy"
 			:has-items="items.length > 0"
+			class="invoice-notice invoice-notice--list"
 			@recover="recoverSavedCart"
 			@refresh="refreshSavedCarts"
 		/>
@@ -2090,6 +2091,21 @@ export default {
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: visible;
+}
+
+/* v-alert grows by default, so in this column it would fill the spare height. */
+.invoice-notice {
+	flex: 0 0 auto;
+	align-items: center;
+	padding: 6px 12px;
+	border-radius: 6px;
+	font-size: 0.85rem;
+	line-height: 1.35;
+}
+
+.invoice-notice--list {
+	max-height: 40vh;
+	overflow-y: auto;
 }
 
 .invoice-status-alert {

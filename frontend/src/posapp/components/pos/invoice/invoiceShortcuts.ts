@@ -100,6 +100,23 @@ const shouldEnterInvoiceGridFromArrow = (event: KeyboardEvent) => {
 	}
 	return !isTextEditingTarget(target) || isArrowEntrySearchTarget(target);
 };
+// Enter jumps to the item search only when nothing on the page has focus, so
+// buttons, cart cells, dialogs and the payment view keep their own Enter.
+const shouldFocusItemSearchFromEnter = (event: KeyboardEvent) => {
+	const target = event.target as Node | null;
+	return (
+		event.key === "Enter" &&
+		!event.repeat &&
+		!event.altKey &&
+		!event.ctrlKey &&
+		!event.metaKey &&
+		!event.shiftKey &&
+		(target === document.body ||
+			target === document.documentElement ||
+			target === document) &&
+		!hasVisibleOverlay()
+	);
+};
 const invoiceGridEntryOptionsFromArrow = (key: string, count: number) => {
 	const rowIndex = key === "ArrowDown" ? 0 : Math.max(0, count - 1);
 	if (key === "ArrowLeft" || key === "ArrowRight") {
@@ -131,6 +148,8 @@ interface InvoiceShortcutsVm {
 		off?: (_event: string, _handler: (_payload?: unknown) => void) => void;
 	};
 	uiStore: {
+		activeView?: string;
+		paymentDialogOpen?: boolean;
 		setActiveView: (_view: string) => void;
 		triggerItemSearchFocus: () => void;
 		selectTopItem: () => void;
@@ -245,6 +264,17 @@ const invoiceShortcuts: Record<string, unknown> & ThisType<InvoiceShortcutsVm> =
 				this.enterInvoiceItemsGrid(
 					invoiceGridEntryOptionsFromArrow(key, count),
 				);
+				return;
+			}
+
+			if (
+				this.isCounterGridPresentation &&
+				(this.uiStore.activeView ?? "items") === "items" &&
+				!this.uiStore.paymentDialogOpen &&
+				shouldFocusItemSearchFromEnter(event)
+			) {
+				// Not consumed: barcode scanners end each code with Enter.
+				this.focusItemSearchField?.();
 				return;
 			}
 
@@ -447,6 +477,10 @@ const invoiceShortcuts: Record<string, unknown> & ThisType<InvoiceShortcutsVm> =
 			if (isLetter(event, "f")) {
 				consumeEvent(event);
 				showCompactPanel(this.eventBus, "invoice");
+				if (this.isCounterGridPresentation) {
+					this.focusItemSearchField?.();
+					return;
+				}
 				if (this.$refs.actionToolbar?.focusSearch) {
 					this.$refs.actionToolbar.focusSearch();
 					return;

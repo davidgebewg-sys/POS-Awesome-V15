@@ -1,6 +1,14 @@
 <template>
 	<div class="column-selector-container invoice-items-toolbar">
+		<p v-if="counterGrid" class="invoice-items-toolbar__guide" data-testid="counter-grid-search-guide">
+			<v-icon icon="mdi-information-outline" size="18" />
+			<span>
+				{{ __("To find an item, type or scan it in the search box in the row below, then press") }}
+				<kbd>{{ __("Enter") }}</kbd>
+			</span>
+		</p>
 		<v-text-field
+			v-else
 			ref="itemSearchField"
 			:model-value="itemSearch"
 			@update:model-value="$emit('update:itemSearch', $event)"
@@ -32,7 +40,10 @@
 <script setup>
 import { ref } from "vue";
 import { workspaceCustomization } from "../../../composables/core/workspaceCustomization";
-defineProps({ itemSearch: { type: String, default: "" } });
+defineProps({
+	itemSearch: { type: String, default: "" },
+	counterGrid: { type: Boolean, default: false },
+});
 defineEmits(["update:itemSearch"]);
 const itemSearchField = ref(null);
 const focusSearch = () => itemSearchField.value?.focus?.();
@@ -51,6 +62,28 @@ defineExpose({ focusSearch });
 	flex: 1 1 0;
 	min-width: 0;
 	max-width: none;
+}
+.invoice-items-toolbar__guide {
+	display: flex;
+	align-items: center;
+	flex: 1 1 0;
+	gap: 8px;
+	min-width: 0;
+	margin: 0;
+	color: #ffffff;
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+.invoice-items-toolbar__guide kbd {
+	display: inline-block;
+	margin-inline-start: 2px;
+	padding: 1px 6px;
+	border: 1px solid #b9dcfb;
+	border-radius: 3px;
+	background: #123b5c;
+	color: #ffffff;
+	font: inherit;
+	font-size: 0.75rem;
 }
 .invoice-items-toolbar .column-selector-btn {
 	flex: 0 0 auto;

@@ -200,6 +200,7 @@
 								<InvoiceItemsActionToolbar
 									v-if="!isRetailPresentation"
 									ref="actionToolbar"
+									:counter-grid="isCounterGridPresentation"
 									:itemSearch="itemSearch"
 									@update:itemSearch="itemSearch = $event"
 								/>

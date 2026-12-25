@@ -5,6 +5,8 @@ import {
 	filterPharmacySearchItems,
 	pharmacySearchFieldValue,
 	projectPackLooseStock,
+	pieceStockLevel,
+	pieceStockParts,
 	projectPieceStock,
 	resolvePackLabel,
 } from "../src/posapp/utils/pharmacyItem";
@@ -96,6 +98,34 @@ describe("pharmacy item projections", () => {
 				{ uom: "Piece", conversion_factor: 16 },
 			]),
 		).toMatchObject({ qty: 2, uom: "Piece", looseQty: 1 });
+	});
+
+	it.each([
+		[80, "5 Pieces", "in"],
+		[28, "1 Piece and 12 Units/Tabs", "in"],
+		[17, "1 Piece and 1 Unit/Tab", "in"],
+		[8, "8 Units/Tabs", "loose"],
+		[1, "1 Unit/Tab", "loose"],
+		[0, "0 Piece", "none"],
+		[-5, "-5 Unit/Tab", "none"],
+	])("labels %i tabs in packs of 16 as %s (%s)", (actual_qty, label, level) => {
+		const stock = projectPieceStock({
+			actual_qty,
+			stock_uom: "Unit/Tab",
+			item_uoms: [{ uom: "Piece", conversion_factor: 16 }],
+		});
+		expect(
+			pieceStockParts(stock)
+				.map((part) => `${part.qty} ${part.uom}`)
+				.join(" and "),
+		).toBe(label);
+		expect(pieceStockLevel(stock)).toBe(level);
+	});
+
+	it("keeps items without a Unit/Tab setup in pieces", () => {
+		const stock = projectPieceStock({ actual_qty: 9, stock_uom: "Piece" });
+		expect(pieceStockParts(stock)).toEqual([{ qty: 9, uom: "Pieces" }]);
+		expect(pieceStockLevel(stock)).toBe("in");
 	});
 
 	it("builds field-specific searchable pharmacy text", () => {

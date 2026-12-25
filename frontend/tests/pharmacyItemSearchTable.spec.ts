@@ -14,7 +14,7 @@ const VDataTableVirtualStub = defineComponent({
 		rowProps: { type: [Object, Function], default: null },
 		headers: { type: Array, default: () => [] },
 	},
-	setup(props, { attrs, emit }) {
+	setup(props, { attrs, emit, slots }) {
 		return () =>
 			h(
 				"table",
@@ -36,7 +36,10 @@ const VDataTableVirtualStub = defineComponent({
 								typeof props.rowProps === "function"
 									? props.rowProps(rowData)
 									: props.rowProps || {};
-							return h("tr", attrs, [h("td", item.item_name)]);
+							return h("tr", attrs, [
+								h("td", item.item_name),
+								h("td", slots["item.stock"]?.({ item })),
+							]);
 						}),
 					),
 				],
@@ -279,10 +282,15 @@ describe("PharmacyItemSearchTable active result", () => {
 			.findComponent(VDataTableVirtualStub)
 			.props("headers")
 			.map((header: any) => header.key);
-		expect(keys).toEqual(["item_code", "item_name", "item_group", "generic", "rate", "stock"]);
+		expect(keys).toEqual(["item_code", "item_name", "generic", "rate", "stock"]);
 		expect(
 			wrapper.get('[data-testid="pharmacy-search-announcement"]').text(),
-		).toContain("available 2 Piece (1 Unit/Tab)");
+		).toContain("available 2 Pieces and 1 Unit/Tab");
+		const cell = wrapper.get('[data-testid="pharmacy-stock-cell"]');
+		expect(cell.element.textContent?.replace(/\s+/g, " ").trim()).toBe(
+			"2 Pieces and 1 Unit/Tab",
+		);
+		expect(cell.classes()).toContain("pharmacy-stock--in");
 	});
 
 	it("renders alternate context, empty reasons, back navigation, and authorized profit columns", async () => {
